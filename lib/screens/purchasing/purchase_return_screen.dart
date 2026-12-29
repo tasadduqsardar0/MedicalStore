@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../core/validators.dart';
 import '../../core/role_guard.dart';
 import '../../data/models/batch_model.dart';
 import '../../widgets/app_text_field.dart';
-import '../../providers/supplier_provider.dart';
-import '../../providers/inventory_provider.dart';
+import '../../viewmodels/supplier_view_model.dart';
+import '../../viewmodels/inventory_view_model.dart';
 
 class PurchaseReturnScreen extends StatefulWidget {
   const PurchaseReturnScreen({super.key});
@@ -22,7 +23,9 @@ class _PurchaseReturnScreenState extends State<PurchaseReturnScreen> {
   String? _selectedMedicineId;
   String? _selectedBatchNumber;
   final _packsController = TextEditingController();
-  final _reasonController = TextEditingController(text: 'Near-expiry stock returned for credit');
+  final _reasonController = TextEditingController(
+    text: 'Near-expiry stock returned for credit',
+  );
 
   @override
   void dispose() {
@@ -33,20 +36,30 @@ class _PurchaseReturnScreenState extends State<PurchaseReturnScreen> {
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    if (_selectedSupplierId == null || _selectedMedicineId == null || _selectedBatchNumber == null) {
+    if (_selectedSupplierId == null ||
+        _selectedMedicineId == null ||
+        _selectedBatchNumber == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select supplier, medicine and batch'), backgroundColor: AppColors.danger),
+        const SnackBar(
+          content: Text('Please select supplier, medicine and batch'),
+          backgroundColor: AppColors.danger,
+        ),
       );
       return;
     }
 
-    final supplierProvider = Provider.of<SupplierProvider>(context, listen: false);
-    final inventory = Provider.of<InventoryProvider>(context, listen: false);
+    final supplierProvider = Provider.of<SupplierViewModel>(
+      context,
+      listen: false,
+    );
+    final inventory = Provider.of<InventoryViewModel>(context, listen: false);
 
     final sup = supplierProvider.getSupplierById(_selectedSupplierId!);
     final med = inventory.getMedicineById(_selectedMedicineId!);
     final batches = inventory.getBatchesForMedicine(_selectedMedicineId!);
-    final batch = batches.firstWhere((b) => b.batchNumber == _selectedBatchNumber);
+    final batch = batches.firstWhere(
+      (b) => b.batchNumber == _selectedBatchNumber,
+    );
 
     final packs = int.tryParse(_packsController.text.trim()) ?? 0;
 
@@ -60,12 +73,14 @@ class _PurchaseReturnScreenState extends State<PurchaseReturnScreen> {
       unitsPerPack: med?.unitsPerPack ?? 1,
       unitPrice: batch.purchasePrice,
       reason: _reasonController.text.trim(),
-      inventoryProvider: inventory,
+      inventoryViewModel: inventory,
     );
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Purchase return processed. Stock deducted and debit note added to supplier ledger.'),
+        content: Text(
+          'Purchase return processed. Stock deducted and debit note added to supplier ledger.',
+        ),
         backgroundColor: AppColors.success,
       ),
     );
@@ -74,18 +89,18 @@ class _PurchaseReturnScreenState extends State<PurchaseReturnScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final supplierProvider = context.watch<SupplierProvider>();
-    final inventory = context.watch<InventoryProvider>();
+    final supplierProvider = context.watch<SupplierViewModel>();
+    final inventory = context.watch<InventoryViewModel>();
     final suppliers = supplierProvider.allSuppliers;
     final medicines = inventory.allMedicines;
-    final List<Batch> batches = _selectedMedicineId != null ? inventory.getBatchesForMedicine(_selectedMedicineId!) : <Batch>[];
+    final List<Batch> batches = _selectedMedicineId != null
+        ? inventory.getBatchesForMedicine(_selectedMedicineId!)
+        : <Batch>[];
 
     return RoleGuard(
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(
-          title: const Text('Return to Supplier (Debit Note)'),
-        ),
+        appBar: AppBar(title: const Text('Return to Supplier (Debit Note)')),
         body: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(16.0),
@@ -108,7 +123,10 @@ class _PurchaseReturnScreenState extends State<PurchaseReturnScreen> {
                         Expanded(
                           child: Text(
                             'Return near-expiry or damaged batches to distributors for credit adjustment on your outstanding payable ledger.',
-                            style: TextStyle(fontSize: 12, color: AppColors.textPrimary),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
                         ),
                       ],
@@ -121,8 +139,16 @@ class _PurchaseReturnScreenState extends State<PurchaseReturnScreen> {
                     key: ValueKey('sup_$_selectedSupplierId'),
                     initialValue: _selectedSupplierId,
                     hint: const Text('Select Supplier / Distributor *'),
-                    items: suppliers.map((s) => DropdownMenuItem(value: s.id, child: Text(s.companyName))).toList(),
-                    onChanged: (val) => setState(() => _selectedSupplierId = val),
+                    items: suppliers
+                        .map(
+                          (s) => DropdownMenuItem(
+                            value: s.id,
+                            child: Text(s.companyName),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (val) =>
+                        setState(() => _selectedSupplierId = val),
                     validator: (v) => v == null ? 'Select supplier' : null,
                   ),
                   const SizedBox(height: 14),
@@ -132,7 +158,14 @@ class _PurchaseReturnScreenState extends State<PurchaseReturnScreen> {
                     key: ValueKey('med_$_selectedMedicineId'),
                     initialValue: _selectedMedicineId,
                     hint: const Text('Select Medicine *'),
-                    items: medicines.map((m) => DropdownMenuItem(value: m.id, child: Text(m.name))).toList(),
+                    items: medicines
+                        .map(
+                          (m) => DropdownMenuItem(
+                            value: m.id,
+                            child: Text(m.name),
+                          ),
+                        )
+                        .toList(),
                     onChanged: (val) {
                       setState(() {
                         _selectedMedicineId = val;
@@ -152,10 +185,13 @@ class _PurchaseReturnScreenState extends State<PurchaseReturnScreen> {
                       items: batches.map<DropdownMenuItem<String>>((b) {
                         return DropdownMenuItem<String>(
                           value: b.batchNumber,
-                          child: Text('Batch ${b.batchNumber} (Expires: ${AppFormatters.date(b.expiryDate)})'),
+                          child: Text(
+                            'Batch ${b.batchNumber} (Expires: ${AppFormatters.date(b.expiryDate)})',
+                          ),
                         );
                       }).toList(),
-                      onChanged: (val) => setState(() => _selectedBatchNumber = val),
+                      onChanged: (val) =>
+                          setState(() => _selectedBatchNumber = val),
                       validator: (v) => v == null ? 'Select batch' : null,
                     ),
                     const SizedBox(height: 14),
@@ -174,12 +210,15 @@ class _PurchaseReturnScreenState extends State<PurchaseReturnScreen> {
                     controller: _reasonController,
                     label: 'Return Reason *',
                     hint: 'e.g. Near-expiry within 30 days, damaged carton',
-                    validator: (v) => AppValidators.requiredField(v, 'Enter reason'),
+                    validator: (v) =>
+                        AppValidators.requiredField(v, 'Enter reason'),
                   ),
                   const SizedBox(height: 24),
 
                   ElevatedButton(
-                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.warning),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.warning,
+                    ),
                     onPressed: _submit,
                     child: const Text('Confirm Purchase Return'),
                   ),
@@ -192,4 +231,3 @@ class _PurchaseReturnScreenState extends State<PurchaseReturnScreen> {
     );
   }
 }
-

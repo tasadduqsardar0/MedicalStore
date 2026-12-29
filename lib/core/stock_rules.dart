@@ -53,7 +53,13 @@ class StockRules {
     DateTime? now,
   }) {
     return batches
-        .where((b) => isBatchNearExpiry(b.expiryDate, thresholdDays: thresholdDays, now: now))
+        .where(
+          (b) => isBatchNearExpiry(
+            b.expiryDate,
+            thresholdDays: thresholdDays,
+            now: now,
+          ),
+        )
         .fold(0, (sum, b) => sum + b.quantityUnits);
   }
 
@@ -98,9 +104,17 @@ class StockRules {
     DateTime? now,
   }) {
     final sellableUnits = sellableStockUnits(batches, now);
-    final hasExpired = batches.any((b) => isBatchExpired(b.expiryDate, now) && b.quantityUnits > 0);
+    final hasExpired = batches.any(
+      (b) => isBatchExpired(b.expiryDate, now) && b.quantityUnits > 0,
+    );
     final hasNearExpiry = batches.any(
-      (b) => isBatchNearExpiry(b.expiryDate, thresholdDays: thresholdDays, now: now) && b.quantityUnits > 0,
+      (b) =>
+          isBatchNearExpiry(
+            b.expiryDate,
+            thresholdDays: thresholdDays,
+            now: now,
+          ) &&
+          b.quantityUnits > 0,
     );
 
     if (sellableUnits <= 0) {
@@ -167,7 +181,9 @@ class StockRules {
 
     for (final batch in sellable) {
       if (remaining <= 0) break;
-      final toTake = batch.quantityUnits >= remaining ? remaining : batch.quantityUnits;
+      final toTake = batch.quantityUnits >= remaining
+          ? remaining
+          : batch.quantityUnits;
       allocation[batch] = toTake;
       remaining -= toTake;
     }
@@ -180,10 +196,4 @@ class StockRules {
   }
 }
 
-enum StockStatus {
-  inStock,
-  lowStock,
-  outOfStock,
-  expiredStock,
-  nearExpiry,
-}
+enum StockStatus { inStock, lowStock, outOfStock, expiredStock, nearExpiry }

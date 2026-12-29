@@ -141,10 +141,17 @@ class MockInventoryRepository implements InventoryRepository {
   void addAdjustment(StockAdjustment adjustment) {
     _adjustments.insert(0, adjustment);
     // Apply adjustment to batch units
-    final batchIdx = _batches.indexWhere((b) => b.medicineId == adjustment.medicineId && b.batchNumber == adjustment.batchNumber);
+    final batchIdx = _batches.indexWhere(
+      (b) =>
+          b.medicineId == adjustment.medicineId &&
+          b.batchNumber == adjustment.batchNumber,
+    );
     if (batchIdx != -1) {
       final current = _batches[batchIdx];
-      final newQty = (current.quantityUnits + adjustment.quantityUnits).clamp(0, 999999);
+      final newQty = (current.quantityUnits + adjustment.quantityUnits).clamp(
+        0,
+        999999,
+      );
       _batches[batchIdx] = current.copyWith(quantityUnits: newQty);
     }
   }
@@ -155,6 +162,7 @@ class MockInventoryRepository implements InventoryRepository {
     _categories.addAll(DemoData.categories);
     _medicines.addAll(DemoData.medicines);
     _batches.addAll(DemoData.batches);
+    _adjustments.addAll(DemoData.stockAdjustments);
   }
 
   @override
@@ -165,4 +173,3 @@ class MockInventoryRepository implements InventoryRepository {
     _adjustments.clear();
   }
 }
-

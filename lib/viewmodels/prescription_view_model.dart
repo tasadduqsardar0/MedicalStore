@@ -1,12 +1,15 @@
-import 'package:flutter/material.dart';
 import '../data/models/prescription_model.dart';
 import '../data/repositories/prescription_repository.dart';
+import 'base_view_model.dart';
 
-class PrescriptionProvider extends ChangeNotifier {
+/// ViewModel managing doctors, prescriptions (Rx), dispensing status,
+/// and the controlled drugs compliance register.
+class PrescriptionViewModel extends BaseViewModel {
   final PrescriptionRepository _prescriptionRepository;
 
-  PrescriptionProvider({required PrescriptionRepository prescriptionRepository})
-      : _prescriptionRepository = prescriptionRepository;
+  PrescriptionViewModel({
+    required PrescriptionRepository prescriptionRepository,
+  }) : _prescriptionRepository = prescriptionRepository;
 
   // --- Doctors ---
   List<Doctor> get doctors => _prescriptionRepository.getDoctors();
@@ -15,55 +18,59 @@ class PrescriptionProvider extends ChangeNotifier {
 
   void addDoctor(Doctor doctor) {
     _prescriptionRepository.addDoctor(doctor);
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   void updateDoctor(Doctor doctor) {
     _prescriptionRepository.updateDoctor(doctor);
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   void deleteDoctor(String id) {
     _prescriptionRepository.deleteDoctor(id);
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   // --- Prescriptions ---
-  List<Prescription> get prescriptions => _prescriptionRepository.getPrescriptions();
+  List<Prescription> get prescriptions =>
+      _prescriptionRepository.getPrescriptions();
 
-  Prescription? getPrescriptionById(String id) => _prescriptionRepository.getPrescriptionById(id);
+  Prescription? getPrescriptionById(String id) =>
+      _prescriptionRepository.getPrescriptionById(id);
 
   void addPrescription(Prescription rx) {
     _prescriptionRepository.addPrescription(rx);
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   void markAsDispensed(String rxId) {
     final rx = getPrescriptionById(rxId);
     if (rx != null) {
-      _prescriptionRepository.updatePrescription(rx.copyWith(isDispensed: true));
-      notifyListeners();
+      _prescriptionRepository.updatePrescription(
+        rx.copyWith(isDispensed: true),
+      );
+      notifyListenersSafely();
     }
   }
 
   int get nextRxSuffix => _prescriptionRepository.getNextRxSequence();
 
   // --- Controlled Drug Register ---
-  List<ControlledDrugEntry> get controlledEntries => _prescriptionRepository.getControlledEntries();
+  List<ControlledDrugEntry> get controlledEntries =>
+      _prescriptionRepository.getControlledEntries();
 
   void addControlledEntry(ControlledDrugEntry entry) {
     _prescriptionRepository.addControlledEntry(entry);
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   void loadDemoData() {
     _prescriptionRepository.loadDemoData();
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   void clearData() {
     _prescriptionRepository.clearData();
-    notifyListeners();
+    notifyListenersSafely();
   }
 }
-

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../data/models/sale_model.dart';
-import '../../providers/settings_provider.dart';
+import '../../viewmodels/settings_view_model.dart';
 
 class ReceiptPreviewScreen extends StatelessWidget {
   final Sale sale;
@@ -12,7 +13,7 @@ class ReceiptPreviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final settings = context.watch<SettingsProvider>().settings;
+    final settings = context.watch<SettingsViewModel>().settings;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -25,7 +26,10 @@ class ReceiptPreviewScreen extends StatelessWidget {
             tooltip: 'Print Receipt',
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Sent receipt to 80mm thermal printer'), backgroundColor: AppColors.success),
+                const SnackBar(
+                  content: Text('Sent receipt to 80mm thermal printer'),
+                  backgroundColor: AppColors.success,
+                ),
               );
             },
           ),
@@ -82,41 +86,122 @@ class ReceiptPreviewScreen extends StatelessWidget {
                               const SizedBox(height: 2),
                               Text(
                                 settings.address,
-                                style: const TextStyle(fontSize: 11, fontFamily: 'monospace', color: Colors.black87),
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontFamily: 'monospace',
+                                  color: Colors.black87,
+                                ),
                                 textAlign: TextAlign.center,
                               ),
                               Text(
                                 'Tel: ${settings.phone}',
-                                style: const TextStyle(fontSize: 11, fontFamily: 'monospace', color: Colors.black87),
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontFamily: 'monospace',
+                                  color: Colors.black87,
+                                ),
                               ),
                             ],
                           ),
                         ),
                         const SizedBox(height: 12),
-                        const Text('------------------------------------------------', style: TextStyle(fontFamily: 'monospace', color: Colors.black54), textAlign: TextAlign.center),
+                        const Text(
+                          '------------------------------------------------',
+                          style: TextStyle(
+                            fontFamily: 'monospace',
+                            color: Colors.black54,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
                         const SizedBox(height: 4),
 
                         // Invoice metadata
-                        _ReceiptRow(label: 'Invoice No:', value: sale.invoiceNumber),
-                        _ReceiptRow(label: 'Date & Time:', value: AppFormatters.dateTime(sale.date)),
-                        _ReceiptRow(label: 'Customer:', value: sale.customerName),
+                        _ReceiptRow(
+                          label: 'Invoice No:',
+                          value: sale.invoiceNumber,
+                        ),
+                        _ReceiptRow(
+                          label: 'Date & Time:',
+                          value: AppFormatters.dateTime(sale.date),
+                        ),
+                        _ReceiptRow(
+                          label: 'Customer:',
+                          value: sale.customerName,
+                        ),
                         _ReceiptRow(label: 'Served by:', value: sale.staffName),
 
                         const SizedBox(height: 4),
-                        const Text('------------------------------------------------', style: TextStyle(fontFamily: 'monospace', color: Colors.black54), textAlign: TextAlign.center),
+                        const Text(
+                          '------------------------------------------------',
+                          style: TextStyle(
+                            fontFamily: 'monospace',
+                            color: Colors.black54,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
                         const SizedBox(height: 8),
 
                         // Table header
                         const Row(
                           children: [
-                            Expanded(flex: 5, child: Text('Item / Form', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, fontFamily: 'monospace'))),
-                            Expanded(flex: 2, child: Text('Qty', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, fontFamily: 'monospace'))),
-                            Expanded(flex: 3, child: Text('Rate', textAlign: TextAlign.right, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, fontFamily: 'monospace'))),
-                            Expanded(flex: 3, child: Text('Total', textAlign: TextAlign.right, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, fontFamily: 'monospace'))),
+                            Expanded(
+                              flex: 5,
+                              child: Text(
+                                'Item / Form',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 11,
+                                  fontFamily: 'monospace',
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              flex: 2,
+                              child: Text(
+                                'Qty',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 11,
+                                  fontFamily: 'monospace',
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              flex: 3,
+                              child: Text(
+                                'Rate',
+                                textAlign: TextAlign.right,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 11,
+                                  fontFamily: 'monospace',
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              flex: 3,
+                              child: Text(
+                                'Total',
+                                textAlign: TextAlign.right,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 11,
+                                  fontFamily: 'monospace',
+                                ),
+                              ),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 4),
-                        const Text('................................................', style: TextStyle(fontFamily: 'monospace', color: Colors.black38), textAlign: TextAlign.center),
+                        const Text(
+                          '................................................',
+                          style: TextStyle(
+                            fontFamily: 'monospace',
+                            color: Colors.black38,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
                         const SizedBox(height: 4),
 
                         // Items
@@ -128,32 +213,63 @@ class ReceiptPreviewScreen extends StatelessWidget {
                                 Expanded(
                                   flex: 5,
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         item.medicineName,
-                                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.bold,
+                                          fontFamily: 'monospace',
+                                        ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                       Text(
                                         item.isLoose ? 'Loose' : 'Pack',
-                                        style: const TextStyle(fontSize: 9, color: Colors.black54, fontFamily: 'monospace'),
+                                        style: const TextStyle(
+                                          fontSize: 9,
+                                          color: Colors.black54,
+                                          fontFamily: 'monospace',
+                                        ),
                                       ),
                                     ],
                                   ),
                                 ),
                                 Expanded(
                                   flex: 2,
-                                  child: Text('${item.quantity}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, fontFamily: 'monospace')),
+                                  child: Text(
+                                    '${item.quantity}',
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontFamily: 'monospace',
+                                    ),
+                                  ),
                                 ),
                                 Expanded(
                                   flex: 3,
-                                  child: Text(item.unitPrice.toStringAsFixed(0), textAlign: TextAlign.right, style: const TextStyle(fontSize: 11, fontFamily: 'monospace')),
+                                  child: Text(
+                                    item.unitPrice.toStringAsFixed(0),
+                                    textAlign: TextAlign.right,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontFamily: 'monospace',
+                                    ),
+                                  ),
                                 ),
                                 Expanded(
                                   flex: 3,
-                                  child: Text(item.lineTotal.toStringAsFixed(0), textAlign: TextAlign.right, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
+                                  child: Text(
+                                    item.lineTotal.toStringAsFixed(0),
+                                    textAlign: TextAlign.right,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      fontFamily: 'monospace',
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
@@ -161,13 +277,26 @@ class ReceiptPreviewScreen extends StatelessWidget {
                         }),
 
                         const SizedBox(height: 6),
-                        const Text('------------------------------------------------', style: TextStyle(fontFamily: 'monospace', color: Colors.black54), textAlign: TextAlign.center),
+                        const Text(
+                          '------------------------------------------------',
+                          style: TextStyle(
+                            fontFamily: 'monospace',
+                            color: Colors.black54,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
                         const SizedBox(height: 6),
 
                         // Totals
-                        _ReceiptRow(label: 'Subtotal:', value: AppFormatters.currency(sale.subtotal)),
+                        _ReceiptRow(
+                          label: 'Subtotal:',
+                          value: AppFormatters.currency(sale.subtotal),
+                        ),
                         if (sale.discount > 0)
-                          _ReceiptRow(label: 'Discount:', value: '- ${AppFormatters.currency(sale.discount)}'),
+                          _ReceiptRow(
+                            label: 'Discount:',
+                            value: '- ${AppFormatters.currency(sale.discount)}',
+                          ),
                         const SizedBox(height: 4),
                         _ReceiptRow(
                           label: 'NET TOTAL:',
@@ -177,21 +306,42 @@ class ReceiptPreviewScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 6),
 
-                        _ReceiptRow(label: 'Payment Method:', value: sale.paymentMethod.label),
+                        _ReceiptRow(
+                          label: 'Payment Method:',
+                          value: sale.paymentMethod.label,
+                        ),
                         if (sale.paymentMethod == PaymentMethod.cash) ...[
-                          _ReceiptRow(label: 'Cash Tendered:', value: AppFormatters.currency(sale.cashTendered)),
-                          _ReceiptRow(label: 'Change Due:', value: AppFormatters.currency(sale.changeAmount), isBold: true),
+                          _ReceiptRow(
+                            label: 'Cash Tendered:',
+                            value: AppFormatters.currency(sale.cashTendered),
+                          ),
+                          _ReceiptRow(
+                            label: 'Change Due:',
+                            value: AppFormatters.currency(sale.changeAmount),
+                            isBold: true,
+                          ),
                         ],
 
                         const SizedBox(height: 12),
-                        const Text('------------------------------------------------', style: TextStyle(fontFamily: 'monospace', color: Colors.black54), textAlign: TextAlign.center),
+                        const Text(
+                          '------------------------------------------------',
+                          style: TextStyle(
+                            fontFamily: 'monospace',
+                            color: Colors.black54,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
                         const SizedBox(height: 10),
 
                         // Footer Note
                         Center(
                           child: Text(
                             settings.receiptFooter,
-                            style: const TextStyle(fontSize: 10, fontFamily: 'monospace', color: Colors.black87),
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontFamily: 'monospace',
+                              color: Colors.black87,
+                            ),
                             textAlign: TextAlign.center,
                           ),
                         ),
@@ -199,7 +349,12 @@ class ReceiptPreviewScreen extends StatelessWidget {
                         const Center(
                           child: Text(
                             'Thank you for visiting Tariq Medical Store!',
-                            style: TextStyle(fontSize: 10, fontFamily: 'monospace', fontStyle: FontStyle.italic, color: Colors.black54),
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontFamily: 'monospace',
+                              fontStyle: FontStyle.italic,
+                              color: Colors.black54,
+                            ),
                             textAlign: TextAlign.center,
                           ),
                         ),
@@ -222,7 +377,11 @@ class ReceiptPreviewScreen extends StatelessWidget {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () {
-                        Navigator.pushNamedAndRemoveUntil(context, '/main', (route) => false);
+                        Navigator.pushNamedAndRemoveUntil(
+                          context,
+                          '/main',
+                          (route) => false,
+                        );
                       },
                       child: const Text('Back to Home'),
                     ),
@@ -233,7 +392,11 @@ class ReceiptPreviewScreen extends StatelessWidget {
                       icon: const Icon(Icons.add_shopping_cart, size: 18),
                       label: const Text('New Sale'),
                       onPressed: () {
-                        Navigator.pushNamedAndRemoveUntil(context, '/main', (route) => false);
+                        Navigator.pushNamedAndRemoveUntil(
+                          context,
+                          '/main',
+                          (route) => false,
+                        );
                       },
                     ),
                   ),
@@ -290,4 +453,3 @@ class _ReceiptRow extends StatelessWidget {
     );
   }
 }
-

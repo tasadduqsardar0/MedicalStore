@@ -1,30 +1,33 @@
-import 'package:flutter/material.dart';
-import '../data/models/medicine_model.dart';
+import '../core/stock_rules.dart';
+import '../data/models/audit_model.dart';
 import '../data/models/batch_model.dart';
 import '../data/models/category_model.dart';
-import '../data/models/audit_model.dart';
+import '../data/models/medicine_model.dart';
 import '../data/repositories/inventory_repository.dart';
-import '../core/stock_rules.dart';
+import 'base_view_model.dart';
 
-class InventoryProvider extends ChangeNotifier {
+/// ViewModel managing medicine catalog, categories, batches, stock rules,
+/// expiry evaluations, substitutes search, and stock adjustments.
+class InventoryViewModel extends BaseViewModel {
   final InventoryRepository _inventoryRepository;
 
   String _searchQuery = '';
   String? _selectedCategoryId;
   int _nearExpiryThresholdDays = 30;
 
-  InventoryProvider({required InventoryRepository inventoryRepository})
-      : _inventoryRepository = inventoryRepository;
+  InventoryViewModel({required InventoryRepository inventoryRepository})
+    : _inventoryRepository = inventoryRepository;
 
   void updateNearExpiryDays(int days) {
     _nearExpiryThresholdDays = days;
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   // --- Categories ---
   List<MedicineCategory> get categories => _inventoryRepository.getCategories();
 
-  MedicineCategory? getCategoryById(String id) => _inventoryRepository.getCategoryById(id);
+  MedicineCategory? getCategoryById(String id) =>
+      _inventoryRepository.getCategoryById(id);
 
   void addCategory(String name, String description) {
     final cat = MedicineCategory(
@@ -33,22 +36,25 @@ class InventoryProvider extends ChangeNotifier {
       description: description.trim(),
     );
     _inventoryRepository.addCategory(cat);
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   void updateCategory(MedicineCategory category) {
     _inventoryRepository.updateCategory(category);
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   bool deleteCategory(String id) {
     final success = _inventoryRepository.deleteCategory(id);
-    if (success) notifyListeners();
+    if (success) notifyListenersSafely();
     return success;
   }
 
   int getMedicineCountForCategory(String categoryId) {
-    return _inventoryRepository.getMedicines().where((m) => m.categoryId == categoryId).length;
+    return _inventoryRepository
+        .getMedicines()
+        .where((m) => m.categoryId == categoryId)
+        .length;
   }
 
   // --- Search & Filters ---
@@ -57,12 +63,12 @@ class InventoryProvider extends ChangeNotifier {
 
   void setSearchQuery(String query) {
     _searchQuery = query;
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   void setSelectedCategory(String? categoryId) {
     _selectedCategoryId = categoryId;
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   // --- Medicines ---
@@ -75,31 +81,38 @@ class InventoryProvider extends ChangeNotifier {
     }
     if (_searchQuery.trim().isNotEmpty) {
       final q = _searchQuery.trim().toLowerCase();
-      list = list.where((m) =>
-          m.name.toLowerCase().contains(q) ||
-          m.genericName.toLowerCase().contains(q) ||
-          m.company.toLowerCase().contains(q) ||
-          m.barcode.contains(q)).toList();
+      list = list
+          .where(
+            (m) =>
+                m.name.toLowerCase().contains(q) ||
+                m.genericName.toLowerCase().contains(q) ||
+                m.company.toLowerCase().contains(q) ||
+                m.barcode.contains(q),
+          )
+          .toList();
     }
     return list;
   }
 
-  Medicine? getMedicineById(String id) => _inventoryRepository.getMedicineById(id);
-  Medicine? getMedicineByBarcode(String barcode) => _inventoryRepository.getMedicineByBarcode(barcode);
+  Medicine? getMedicineById(String id) =>
+      _inventoryRepository.getMedicineById(id);
+
+  Medicine? getMedicineByBarcode(String barcode) =>
+      _inventoryRepository.getMedicineByBarcode(barcode);
 
   void addMedicine(Medicine medicine) {
     _inventoryRepository.addMedicine(medicine);
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   void updateMedicine(Medicine medicine) {
     _inventoryRepository.updateMedicine(medicine);
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   bool deleteMedicine(String id) {
     final success = _inventoryRepository.deleteMedicine(id);
-    if (success) notifyListeners();
+    if (success) notifyListenersSafely();
     return success;
   }
 
@@ -111,23 +124,23 @@ class InventoryProvider extends ChangeNotifier {
   }
 
   bool addBatch(Batch batch) {
-    // Validate past expiry date
     if (!StockRules.isValidBatchExpiry(batch.expiryDate)) {
+      setError('Cannot add a batch with a past expiry date.');
       return false;
     }
     _inventoryRepository.addBatch(batch);
-    notifyListeners();
+    setSuccess();
     return true;
   }
 
   void updateBatch(Batch batch) {
     _inventoryRepository.updateBatch(batch);
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   void deleteBatch(String id) {
     _inventoryRepository.deleteBatch(id);
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   // --- Stock Calculations & Helpers ---
@@ -171,7 +184,11 @@ class InventoryProvider extends ChangeNotifier {
 
   List<Batch> get nearExpiryBatches {
     return _inventoryRepository.getBatches().where((b) {
-      return StockRules.isBatchNearExpiry(b.expiryDate, thresholdDays: _nearExpiryThresholdDays) && b.quantityUnits > 0;
+      return StockRules.isBatchNearExpiry(
+            b.expiryDate,
+            thresholdDays: _nearExpiryThresholdDays,
+          ) &&
+          b.quantityUnits > 0;
     }).toList();
   }
 
@@ -182,7 +199,8 @@ class InventoryProvider extends ChangeNotifier {
   }
 
   // --- Adjustments ---
-  List<StockAdjustment> get adjustments => _inventoryRepository.getAdjustments();
+  List<StockAdjustment> get adjustments =>
+      _inventoryRepository.getAdjustments();
 
   void addAdjustment({
     required String medicineId,
@@ -205,11 +223,14 @@ class InventoryProvider extends ChangeNotifier {
       adjustedBy: adjustedBy,
     );
     _inventoryRepository.addAdjustment(adj);
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   // --- Substitutes Search ---
-  List<Medicine> searchSubstitutes(String genericName, {String? excludeMedicineId}) {
+  List<Medicine> searchSubstitutes(
+    String genericName, {
+    String? excludeMedicineId,
+  }) {
     final q = genericName.trim().toLowerCase();
     return _inventoryRepository.getMedicines().where((m) {
       if (excludeMedicineId != null && m.id == excludeMedicineId) return false;
@@ -219,12 +240,11 @@ class InventoryProvider extends ChangeNotifier {
 
   void loadDemoData() {
     _inventoryRepository.loadDemoData();
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   void clearData() {
     _inventoryRepository.clearData();
-    notifyListeners();
+    notifyListenersSafely();
   }
 }
-

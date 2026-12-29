@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../core/role_guard.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/app_search_bar.dart';
-import '../../providers/supplier_provider.dart';
+import '../../viewmodels/supplier_view_model.dart';
 
 class SuppliersListScreen extends StatefulWidget {
   const SuppliersListScreen({super.key});
@@ -45,7 +46,7 @@ class _SuppliersListScreenState extends State<SuppliersListScreen> {
           label: const Text('Add Supplier'),
           onPressed: () => Navigator.pushNamed(context, '/add-supplier'),
         ),
-        body: Consumer<SupplierProvider>(
+        body: Consumer<SupplierViewModel>(
           builder: (context, supplierProvider, _) {
             final suppliers = supplierProvider.filteredSuppliers;
 
@@ -57,36 +58,59 @@ class _SuppliersListScreenState extends State<SuppliersListScreen> {
                   color: AppColors.surface,
                   child: ListView(
                     scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     children: [
                       Padding(
                         padding: const EdgeInsets.only(right: 8.0),
                         child: ActionChip(
-                          avatar: const Icon(Icons.assignment_outlined, size: 16, color: AppColors.primaryDark),
+                          avatar: const Icon(
+                            Icons.assignment_outlined,
+                            size: 16,
+                            color: AppColors.primaryDark,
+                          ),
                           label: const Text('Purchase Orders'),
-                          onPressed: () => Navigator.pushNamed(context, '/purchase-orders'),
+                          onPressed: () =>
+                              Navigator.pushNamed(context, '/purchase-orders'),
                         ),
                       ),
                       Padding(
                         padding: const EdgeInsets.only(right: 8.0),
                         child: ActionChip(
-                          avatar: const Icon(Icons.add_box_outlined, size: 16, color: AppColors.success),
+                          avatar: const Icon(
+                            Icons.add_box_outlined,
+                            size: 16,
+                            color: AppColors.success,
+                          ),
                           label: const Text('Receive Goods (GRN)'),
-                          onPressed: () => Navigator.pushNamed(context, '/goods-received'),
+                          onPressed: () =>
+                              Navigator.pushNamed(context, '/goods-received'),
                         ),
                       ),
                       Padding(
                         padding: const EdgeInsets.only(right: 8.0),
                         child: ActionChip(
-                          avatar: const Icon(Icons.keyboard_return, size: 16, color: AppColors.warning),
+                          avatar: const Icon(
+                            Icons.keyboard_return,
+                            size: 16,
+                            color: AppColors.warning,
+                          ),
                           label: const Text('Purchase Return'),
-                          onPressed: () => Navigator.pushNamed(context, '/purchase-return'),
+                          onPressed: () =>
+                              Navigator.pushNamed(context, '/purchase-return'),
                         ),
                       ),
                       ActionChip(
-                        avatar: const Icon(Icons.payment, size: 16, color: AppColors.primary),
+                        avatar: const Icon(
+                          Icons.payment,
+                          size: 16,
+                          color: AppColors.primary,
+                        ),
                         label: const Text('Supplier Payment'),
-                        onPressed: () => Navigator.pushNamed(context, '/supplier-payment'),
+                        onPressed: () =>
+                            Navigator.pushNamed(context, '/supplier-payment'),
                       ),
                     ],
                   ),
@@ -108,7 +132,8 @@ class _SuppliersListScreenState extends State<SuppliersListScreen> {
                           title: 'No Suppliers Found',
                           message: 'Add medicine distributors and pharmaceutical suppliers to manage orders and payables.',
                           buttonText: 'Add First Supplier',
-                          onButtonPressed: () => Navigator.pushNamed(context, '/add-supplier'),
+                          onButtonPressed: () =>
+                              Navigator.pushNamed(context, '/add-supplier'),
                         )
                       : ListView.builder(
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 80),
@@ -126,11 +151,17 @@ class _SuppliersListScreenState extends State<SuppliersListScreen> {
                                     color: AppColors.primaryLight,
                                     borderRadius: BorderRadius.circular(10),
                                   ),
-                                  child: const Icon(Icons.business_outlined, color: AppColors.primaryDark),
+                                  child: const Icon(
+                                    Icons.business_outlined,
+                                    color: AppColors.primaryDark,
+                                  ),
                                 ),
                                 title: Text(
                                   sup.companyName,
-                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                  ),
                                 ),
                                 subtitle: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,12 +169,18 @@ class _SuppliersListScreenState extends State<SuppliersListScreen> {
                                     const SizedBox(height: 2),
                                     Text(
                                       'Contact: ${sup.contactPerson} • ${sup.phone}',
-                                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: AppColors.textSecondary,
+                                      ),
                                     ),
                                     if (sup.address.isNotEmpty)
                                       Text(
                                         sup.address,
-                                        style: const TextStyle(fontSize: 11, color: AppColors.textTertiary),
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          color: AppColors.textTertiary,
+                                        ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -153,14 +190,24 @@ class _SuppliersListScreenState extends State<SuppliersListScreen> {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
-                                    const Text('Payable Balance', style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+                                    const Text(
+                                      'Payable Balance',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ),
                                     const SizedBox(height: 2),
                                     Text(
-                                      AppFormatters.currency(sup.balancePayable),
+                                      AppFormatters.currency(
+                                        sup.balancePayable,
+                                      ),
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 13,
-                                        color: sup.balancePayable > 0 ? AppColors.danger : AppColors.success,
+                                        color: sup.balancePayable > 0
+                                            ? AppColors.danger
+                                            : AppColors.success,
                                       ),
                                     ),
                                   ],
@@ -185,4 +232,3 @@ class _SuppliersListScreenState extends State<SuppliersListScreen> {
     );
   }
 }
-

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/role_guard.dart';
 
@@ -10,16 +11,15 @@ class ReportsHomeScreen extends StatelessWidget {
     return RoleGuard(
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(
-          title: const Text('Reports & Analytics (Owner)'),
-        ),
+        appBar: AppBar(title: const Text('Reports & Analytics (Owner)')),
         body: ListView(
           padding: const EdgeInsets.all(16.0),
           children: [
             _ReportCard(
               icon: Icons.point_of_sale,
               title: 'Sales & Revenue Report',
-              subtitle: 'Revenue, payment method breakdown and average ticket size',
+              subtitle:
+                  'Revenue, payment method breakdown and average ticket size',
               color: AppColors.primary,
               route: '/sales-report',
             ),
@@ -33,7 +33,8 @@ class ReportsHomeScreen extends StatelessWidget {
             _ReportCard(
               icon: Icons.inventory_2_outlined,
               title: 'Stock Valuation Report',
-              subtitle: 'Total inventory investment at cost vs retail valuation',
+              subtitle:
+                  'Total inventory investment at cost vs retail valuation',
               color: AppColors.info,
               route: '/stock-report',
             ),
@@ -47,14 +48,16 @@ class ReportsHomeScreen extends StatelessWidget {
             _ReportCard(
               icon: Icons.trending_up,
               title: 'Profit Margins & Earnings Report',
-              subtitle: 'Net income statement, COGS and profit margins by timeframe',
+              subtitle:
+                  'Net income statement, COGS and profit margins by timeframe',
               color: AppColors.success,
               route: '/profit-report',
             ),
             _ReportCard(
               icon: Icons.people_outline,
               title: 'Staff Performance Report',
-              subtitle: 'Sales volume, invoice count, and counter speed per employee',
+              subtitle:
+                  'Sales volume, invoice count, and counter speed per employee',
               color: AppColors.controlled,
               route: '/staff-performance-report',
             ),
@@ -94,12 +97,20 @@ class _ReportCard extends StatelessWidget {
           ),
           child: Icon(icon, color: color, size: 24),
         ),
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-        subtitle: Text(subtitle, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-        trailing: const Icon(Icons.chevron_right, color: AppColors.textTertiary),
+        title: Text(
+          title,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+        ),
+        subtitle: Text(
+          subtitle,
+          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        ),
+        trailing: const Icon(
+          Icons.chevron_right,
+          color: AppColors.textTertiary,
+        ),
         onTap: () => Navigator.pushNamed(context, route),
       ),
     );
   }
 }
-

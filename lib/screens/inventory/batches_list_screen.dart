@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../core/stock_rules.dart';
 import '../../widgets/alert_chip.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/app_search_bar.dart';
-import '../../providers/inventory_provider.dart';
-import '../../providers/auth_provider.dart';
+import '../../viewmodels/inventory_view_model.dart';
+import '../../viewmodels/auth_view_model.dart';
 
 class BatchesListScreen extends StatefulWidget {
   const BatchesListScreen({super.key});
@@ -16,7 +17,8 @@ class BatchesListScreen extends StatefulWidget {
   State<BatchesListScreen> createState() => _BatchesListScreenState();
 }
 
-class _BatchesListScreenState extends State<BatchesListScreen> with SingleTickerProviderStateMixin {
+class _BatchesListScreenState extends State<BatchesListScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final _searchController = TextEditingController();
   String _searchQuery = '';
@@ -36,8 +38,8 @@ class _BatchesListScreenState extends State<BatchesListScreen> with SingleTicker
 
   @override
   Widget build(BuildContext context) {
-    final inventory = context.watch<InventoryProvider>();
-    final auth = context.watch<AuthProvider>();
+    final inventory = context.watch<InventoryViewModel>();
+    final auth = context.watch<AuthViewModel>();
     final isOwner = auth.isOwner;
 
     final allBatches = inventory.allBatches;
@@ -74,7 +76,8 @@ class _BatchesListScreenState extends State<BatchesListScreen> with SingleTicker
             child: AppSearchBar(
               controller: _searchController,
               hintText: 'Search batch number or medicine...',
-              onChanged: (val) => setState(() => _searchQuery = val.trim().toLowerCase()),
+              onChanged: (val) =>
+                  setState(() => _searchQuery = val.trim().toLowerCase()),
               onClear: () => setState(() => _searchQuery = ''),
             ),
           ),
@@ -93,7 +96,11 @@ class _BatchesListScreenState extends State<BatchesListScreen> with SingleTicker
     );
   }
 
-  Widget _buildBatchListView(List batches, InventoryProvider inventory, bool isOwner) {
+  Widget _buildBatchListView(
+    List batches,
+    InventoryViewModel inventory,
+    bool isOwner,
+  ) {
     final filtered = batches.where((b) {
       if (_searchQuery.isEmpty) return true;
       final med = inventory.getMedicineById(b.medicineId);
@@ -134,11 +141,17 @@ class _BatchesListScreenState extends State<BatchesListScreen> with SingleTicker
                   decoration: BoxDecoration(
                     color: isExp
                         ? AppColors.dangerLight
-                        : (isNear ? AppColors.warningLight : AppColors.primaryLight),
+                        : (isNear
+                              ? AppColors.warningLight
+                              : AppColors.primaryLight),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
-                    isExp ? Icons.error_outline : (isNear ? Icons.schedule : Icons.check_circle_outline),
+                    isExp
+                        ? Icons.error_outline
+                        : (isNear
+                              ? Icons.schedule
+                              : Icons.check_circle_outline),
                     color: isExp
                         ? AppColors.danger
                         : (isNear ? AppColors.warning : AppColors.primary),
@@ -152,14 +165,21 @@ class _BatchesListScreenState extends State<BatchesListScreen> with SingleTicker
                     children: [
                       Text(
                         med?.name ?? 'Unknown Medicine',
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
                       ),
                       const SizedBox(height: 2),
                       Row(
                         children: [
                           Text(
                             'Batch: ${batch.batchNumber}',
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
                           const SizedBox(width: 6),
                           if (isExp)
@@ -181,14 +201,19 @@ class _BatchesListScreenState extends State<BatchesListScreen> with SingleTicker
                         'Expiry: ${AppFormatters.date(batch.expiryDate)}',
                         style: TextStyle(
                           fontSize: 12,
-                          color: isExp ? AppColors.danger : AppColors.textSecondary,
+                          color: isExp
+                              ? AppColors.danger
+                              : AppColors.textSecondary,
                         ),
                       ),
                       if (isOwner) ...[
                         const SizedBox(height: 2),
                         Text(
                           'Purchase Price: ${AppFormatters.currency(batch.purchasePrice)} / pack',
-                          style: const TextStyle(fontSize: 11, color: AppColors.textTertiary),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textTertiary,
+                          ),
                         ),
                       ],
                     ],
@@ -199,16 +224,26 @@ class _BatchesListScreenState extends State<BatchesListScreen> with SingleTicker
                   children: [
                     Text(
                       '$packs packs',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.primaryDark),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        color: AppColors.primaryDark,
+                      ),
                     ),
                     if (loose > 0)
                       Text(
                         '+ $loose loose',
-                        style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     Text(
                       '${batch.quantityUnits} total units',
-                      style: const TextStyle(fontSize: 10, color: AppColors.textTertiary),
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: AppColors.textTertiary,
+                      ),
                     ),
                   ],
                 ),
@@ -220,4 +255,3 @@ class _BatchesListScreenState extends State<BatchesListScreen> with SingleTicker
     );
   }
 }
-

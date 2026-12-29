@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../core/validators.dart';
 import '../../core/stock_rules.dart';
 import '../../core/role_guard.dart';
 import '../../widgets/app_text_field.dart';
-import '../../providers/supplier_provider.dart';
-import '../../providers/inventory_provider.dart';
+import '../../viewmodels/supplier_view_model.dart';
+import '../../viewmodels/inventory_view_model.dart';
 
 class GoodsReceivedScreen extends StatefulWidget {
   final String? purchaseOrderId;
@@ -31,14 +32,18 @@ class _GoodsReceivedScreenState extends State<GoodsReceivedScreen> {
   void initState() {
     super.initState();
     if (widget.purchaseOrderId != null) {
-      final supplierProvider = Provider.of<SupplierProvider>(context, listen: false);
+      final supplierProvider = Provider.of<SupplierViewModel>(
+        context,
+        listen: false,
+      );
       final po = supplierProvider.getPurchaseOrderById(widget.purchaseOrderId!);
       if (po != null) {
         _selectedSupplierId = po.supplierId;
         if (po.items.isNotEmpty) {
           _selectedMedicineId = po.items.first.medicineId;
           _packsController.text = po.items.first.packQuantity.toString();
-          _purchasePriceController.text = po.items.first.purchasePricePerPack.toStringAsFixed(0);
+          _purchasePriceController.text = po.items.first.purchasePricePerPack
+              .toStringAsFixed(0);
         }
       }
     }
@@ -65,7 +70,9 @@ class _GoodsReceivedScreenState extends State<GoodsReceivedScreen> {
       if (!StockRules.isValidBatchExpiry(picked)) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('A new batch with an expiry date in the past is not accepted.'),
+            content: Text(
+              'A new batch with an expiry date in the past is not accepted.',
+            ),
             backgroundColor: AppColors.danger,
           ),
         );
@@ -79,23 +86,33 @@ class _GoodsReceivedScreenState extends State<GoodsReceivedScreen> {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedSupplierId == null || _selectedMedicineId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select supplier and medicine'), backgroundColor: AppColors.danger),
+        const SnackBar(
+          content: Text('Please select supplier and medicine'),
+          backgroundColor: AppColors.danger,
+        ),
       );
       return;
     }
     if (_selectedExpiryDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please choose a valid expiry date'), backgroundColor: AppColors.danger),
+        const SnackBar(
+          content: Text('Please choose a valid expiry date'),
+          backgroundColor: AppColors.danger,
+        ),
       );
       return;
     }
 
-    final supplierProvider = Provider.of<SupplierProvider>(context, listen: false);
-    final inventory = Provider.of<InventoryProvider>(context, listen: false);
+    final supplierProvider = Provider.of<SupplierViewModel>(
+      context,
+      listen: false,
+    );
+    final inventory = Provider.of<InventoryViewModel>(context, listen: false);
     final med = inventory.getMedicineById(_selectedMedicineId!);
 
     final packs = int.tryParse(_packsController.text.trim()) ?? 0;
-    final purchasePrice = double.tryParse(_purchasePriceController.text.trim()) ?? 0.0;
+    final purchasePrice =
+        double.tryParse(_purchasePriceController.text.trim()) ?? 0.0;
 
     supplierProvider.receiveGoods(
       poId: widget.purchaseOrderId,
@@ -107,12 +124,14 @@ class _GoodsReceivedScreenState extends State<GoodsReceivedScreen> {
       packQuantity: packs,
       unitsPerPack: med?.unitsPerPack ?? 1,
       purchasePrice: purchasePrice,
-      inventoryProvider: inventory,
+      inventoryViewModel: inventory,
     );
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Goods received! Batch created and added to sellable stock.'),
+        content: Text(
+          'Goods received! Batch created and added to sellable stock.',
+        ),
         backgroundColor: AppColors.success,
       ),
     );
@@ -121,17 +140,15 @@ class _GoodsReceivedScreenState extends State<GoodsReceivedScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final supplierProvider = context.watch<SupplierProvider>();
-    final inventory = context.watch<InventoryProvider>();
+    final supplierProvider = context.watch<SupplierViewModel>();
+    final inventory = context.watch<InventoryViewModel>();
     final suppliers = supplierProvider.allSuppliers;
     final medicines = inventory.allMedicines;
 
     return RoleGuard(
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(
-          title: const Text('Goods Received Note (GRN)'),
-        ),
+        appBar: AppBar(title: const Text('Goods Received Note (GRN)')),
         body: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(16.0),
@@ -145,7 +162,9 @@ class _GoodsReceivedScreenState extends State<GoodsReceivedScreen> {
                     decoration: BoxDecoration(
                       color: AppColors.primaryLight,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.2),
+                      ),
                     ),
                     child: const Row(
                       children: [
@@ -154,7 +173,10 @@ class _GoodsReceivedScreenState extends State<GoodsReceivedScreen> {
                         Expanded(
                           child: Text(
                             'Recording Goods Received automatically creates new stock batches in Inventory and updates the supplier ledger account.',
-                            style: TextStyle(fontSize: 12, color: AppColors.textPrimary),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
                         ),
                       ],
@@ -167,8 +189,16 @@ class _GoodsReceivedScreenState extends State<GoodsReceivedScreen> {
                     key: ValueKey('sup_$_selectedSupplierId'),
                     initialValue: _selectedSupplierId,
                     hint: const Text('Select Supplier *'),
-                    items: suppliers.map((s) => DropdownMenuItem(value: s.id, child: Text(s.companyName))).toList(),
-                    onChanged: (val) => setState(() => _selectedSupplierId = val),
+                    items: suppliers
+                        .map(
+                          (s) => DropdownMenuItem(
+                            value: s.id,
+                            child: Text(s.companyName),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (val) =>
+                        setState(() => _selectedSupplierId = val),
                     validator: (v) => v == null ? 'Select supplier' : null,
                   ),
                   const SizedBox(height: 14),
@@ -178,8 +208,16 @@ class _GoodsReceivedScreenState extends State<GoodsReceivedScreen> {
                     key: ValueKey('med_$_selectedMedicineId'),
                     initialValue: _selectedMedicineId,
                     hint: const Text('Select Medicine Received *'),
-                    items: medicines.map((m) => DropdownMenuItem(value: m.id, child: Text(m.name))).toList(),
-                    onChanged: (val) => setState(() => _selectedMedicineId = val),
+                    items: medicines
+                        .map(
+                          (m) => DropdownMenuItem(
+                            value: m.id,
+                            child: Text(m.name),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (val) =>
+                        setState(() => _selectedMedicineId = val),
                     validator: (v) => v == null ? 'Select medicine' : null,
                   ),
                   const SizedBox(height: 14),
@@ -189,7 +227,8 @@ class _GoodsReceivedScreenState extends State<GoodsReceivedScreen> {
                     controller: _batchNumberController,
                     label: 'Batch Number (printed on box) *',
                     hint: 'e.g. B-2405',
-                    validator: (v) => AppValidators.requiredField(v, 'Enter batch number'),
+                    validator: (v) =>
+                        AppValidators.requiredField(v, 'Enter batch number'),
                   ),
                   const SizedBox(height: 14),
 
@@ -197,7 +236,10 @@ class _GoodsReceivedScreenState extends State<GoodsReceivedScreen> {
                   InkWell(
                     onTap: _pickExpiryDate,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.surface,
                         borderRadius: BorderRadius.circular(12),
@@ -212,11 +254,19 @@ class _GoodsReceivedScreenState extends State<GoodsReceivedScreen> {
                                 : 'Select Expiry Date * (Future date only)',
                             style: TextStyle(
                               fontSize: 14,
-                              color: _selectedExpiryDate != null ? AppColors.textPrimary : AppColors.textTertiary,
-                              fontWeight: _selectedExpiryDate != null ? FontWeight.w600 : FontWeight.normal,
+                              color: _selectedExpiryDate != null
+                                  ? AppColors.textPrimary
+                                  : AppColors.textTertiary,
+                              fontWeight: _selectedExpiryDate != null
+                                  ? FontWeight.w600
+                                  : FontWeight.normal,
                             ),
                           ),
-                          const Icon(Icons.calendar_today, size: 20, color: AppColors.primary),
+                          const Icon(
+                            Icons.calendar_today,
+                            size: 20,
+                            color: AppColors.primary,
+                          ),
                         ],
                       ),
                     ),
@@ -261,4 +311,3 @@ class _GoodsReceivedScreenState extends State<GoodsReceivedScreen> {
     );
   }
 }
-

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../data/models/user_model.dart';
-import '../providers/auth_provider.dart';
+import '../viewmodels/auth_view_model.dart';
 
 /// RoleGuard enforces page-level access permissions.
 /// If a staff member tries to open an owner-only page, they are
@@ -34,13 +35,13 @@ class _RoleGuardState extends State<RoleGuard> {
     });
   }
 
-  bool _isAuthorized(AuthProvider auth) {
+  bool _isAuthorized(AuthViewModel auth) {
     if (widget.allowRealOwner && auth.isRealOwner) return true;
     return auth.hasRole(widget.requiredRole);
   }
 
   void _checkAccess() {
-    final auth = Provider.of<AuthProvider>(context, listen: false);
+    final auth = Provider.of<AuthViewModel>(context, listen: false);
     if (!_isAuthorized(auth)) {
       if (widget.onUnauthorized != null) {
         widget.onUnauthorized!();
@@ -60,15 +61,10 @@ class _RoleGuardState extends State<RoleGuard> {
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.watch<AuthProvider>();
+    final auth = context.watch<AuthViewModel>();
     if (!_isAuthorized(auth)) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     return widget.child;
   }
 }
-

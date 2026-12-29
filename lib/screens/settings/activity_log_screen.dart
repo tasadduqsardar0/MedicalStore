@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../core/role_guard.dart';
 import '../../widgets/empty_state.dart';
-import '../../providers/settings_provider.dart';
+import '../../viewmodels/settings_view_model.dart';
 
 class ActivityLogScreen extends StatelessWidget {
   const ActivityLogScreen({super.key});
@@ -14,10 +15,8 @@ class ActivityLogScreen extends StatelessWidget {
     return RoleGuard(
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(
-          title: const Text('Store Audit & Activity Log'),
-        ),
-        body: Consumer<SettingsProvider>(
+        appBar: AppBar(title: const Text('Store Audit & Activity Log')),
+        body: Consumer<SettingsViewModel>(
           builder: (context, settings, _) {
             final logs = settings.activityLogs;
 
@@ -44,15 +43,28 @@ class ActivityLogScreen extends StatelessWidget {
                         color: AppColors.primaryLight,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(Icons.security, color: AppColors.primaryDark, size: 20),
+                      child: const Icon(
+                        Icons.security,
+                        color: AppColors.primaryDark,
+                        size: 20,
+                      ),
                     ),
                     title: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(log.action, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                        Text(
+                          log.action,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                        ),
                         Text(
                           AppFormatters.dateTime(log.timestamp),
-                          style: const TextStyle(fontSize: 10, color: AppColors.textTertiary),
+                          style: const TextStyle(
+                            fontSize: 10,
+                            color: AppColors.textTertiary,
+                          ),
                         ),
                       ],
                     ),
@@ -60,10 +72,19 @@ class ActivityLogScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const SizedBox(height: 2),
-                        Text(log.details, style: const TextStyle(fontSize: 12, color: AppColors.textPrimary)),
+                        Text(
+                          log.details,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
                         Text(
                           'User: ${log.userName} (${log.role})',
-                          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ],
                     ),
@@ -77,4 +98,3 @@ class ActivityLogScreen extends StatelessWidget {
     );
   }
 }
-

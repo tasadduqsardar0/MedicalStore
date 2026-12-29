@@ -1,3 +1,5 @@
+import '../firebase/firestore_collections.dart';
+
 class Doctor {
   final String id;
   final String name;
@@ -28,6 +30,24 @@ class Doctor {
       licenseNumber: licenseNumber ?? this.licenseNumber,
     );
   }
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'name': name,
+    'clinicHospital': clinicHospital,
+    'phone': phone,
+    'licenseNumber': licenseNumber,
+  };
+
+  factory Doctor.fromMap(Map<String, dynamic> map, {String? id}) {
+    return Doctor(
+      id: id ?? map['id']?.toString() ?? '',
+      name: map['name']?.toString() ?? '',
+      clinicHospital: map['clinicHospital']?.toString() ?? '',
+      phone: map['phone']?.toString() ?? '',
+      licenseNumber: map['licenseNumber']?.toString() ?? '',
+    );
+  }
 }
 
 class PrescriptionMedicineItem {
@@ -44,6 +64,24 @@ class PrescriptionMedicineItem {
     required this.durationDays,
     required this.quantity,
   });
+
+  Map<String, dynamic> toMap() => {
+    'medicineId': medicineId,
+    'medicineName': medicineName,
+    'dosage': dosage,
+    'durationDays': durationDays,
+    'quantity': quantity,
+  };
+
+  factory PrescriptionMedicineItem.fromMap(Map<String, dynamic> map) {
+    return PrescriptionMedicineItem(
+      medicineId: map['medicineId']?.toString() ?? '',
+      medicineName: map['medicineName']?.toString() ?? '',
+      dosage: map['dosage']?.toString() ?? '',
+      durationDays: FirestoreParsers.parseInt(map['durationDays']),
+      quantity: FirestoreParsers.parseInt(map['quantity']),
+    );
+  }
 }
 
 class Prescription {
@@ -100,6 +138,44 @@ class Prescription {
       isDispensed: isDispensed ?? this.isDispensed,
     );
   }
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'rxNumber': rxNumber,
+    'patientName': patientName,
+    'patientAge': patientAge,
+    'patientGender': patientGender,
+    'doctorId': doctorId,
+    'doctorName': doctorName,
+    'date': FirestoreParsers.toTimestamp(date),
+    'instructions': instructions,
+    'medicines': medicines.map((e) => e.toMap()).toList(),
+    'isDispensed': isDispensed,
+  };
+
+  factory Prescription.fromMap(Map<String, dynamic> map, {String? id}) {
+    final rawMeds = map['medicines'] as List? ?? const [];
+    return Prescription(
+      id: id ?? map['id']?.toString() ?? '',
+      rxNumber: map['rxNumber']?.toString() ?? '',
+      patientName: map['patientName']?.toString() ?? '',
+      patientAge: FirestoreParsers.parseInt(map['patientAge']),
+      patientGender: map['patientGender']?.toString() ?? '',
+      doctorId: map['doctorId']?.toString() ?? '',
+      doctorName: map['doctorName']?.toString() ?? '',
+      date: FirestoreParsers.parseDate(map['date']),
+      instructions: map['instructions']?.toString() ?? '',
+      medicines: rawMeds
+          .whereType<Map>()
+          .map(
+            (m) => PrescriptionMedicineItem.fromMap(
+              Map<String, dynamic>.from(m),
+            ),
+          )
+          .toList(),
+      isDispensed: FirestoreParsers.parseBool(map['isDispensed']),
+    );
+  }
 }
 
 class ControlledDrugEntry {
@@ -126,5 +202,34 @@ class ControlledDrugEntry {
     required this.remainingStockUnits,
     required this.pharmacistName,
   });
-}
 
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'date': FirestoreParsers.toTimestamp(date),
+    'medicineId': medicineId,
+    'medicineName': medicineName,
+    'patientName': patientName,
+    'doctorName': doctorName,
+    'prescriptionNumber': prescriptionNumber,
+    'quantityDispensed': quantityDispensed,
+    'remainingStockUnits': remainingStockUnits,
+    'pharmacistName': pharmacistName,
+  };
+
+  factory ControlledDrugEntry.fromMap(Map<String, dynamic> map, {String? id}) {
+    return ControlledDrugEntry(
+      id: id ?? map['id']?.toString() ?? '',
+      date: FirestoreParsers.parseDate(map['date']),
+      medicineId: map['medicineId']?.toString() ?? '',
+      medicineName: map['medicineName']?.toString() ?? '',
+      patientName: map['patientName']?.toString() ?? '',
+      doctorName: map['doctorName']?.toString() ?? '',
+      prescriptionNumber: map['prescriptionNumber']?.toString() ?? '',
+      quantityDispensed: FirestoreParsers.parseInt(map['quantityDispensed']),
+      remainingStockUnits: FirestoreParsers.parseInt(
+        map['remainingStockUnits'],
+      ),
+      pharmacistName: map['pharmacistName']?.toString() ?? '',
+    );
+  }
+}

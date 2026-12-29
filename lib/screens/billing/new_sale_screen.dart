@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../data/models/medicine_model.dart';
 import '../../widgets/empty_state.dart';
-import '../../providers/billing_provider.dart';
-import '../../providers/inventory_provider.dart';
+import '../../viewmodels/billing_view_model.dart';
+import '../../viewmodels/inventory_view_model.dart';
 
 class NewSaleScreen extends StatefulWidget {
   final bool isEmbedded; // true when loaded as bottom navigation tab
@@ -31,10 +32,12 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
   }
 
   void _showAddMedicineDialog(BuildContext context, Medicine med) {
-    final inventory = Provider.of<InventoryProvider>(context, listen: false);
-    final billing = Provider.of<BillingProvider>(context, listen: false);
+    final inventory = Provider.of<InventoryViewModel>(context, listen: false);
+    final billing = Provider.of<BillingViewModel>(context, listen: false);
 
-    bool isLoose = med.isLooseEnabled ? med.packType.defaultLooseEnabled : false;
+    bool isLoose = med.isLooseEnabled
+        ? med.packType.defaultLooseEnabled
+        : false;
     int quantity = 1;
 
     showModalBottomSheet(
@@ -49,7 +52,12 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
             final lineTotal = unitPrice * quantity;
 
             return Container(
-              padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 20),
+              padding: EdgeInsets.fromLTRB(
+                20,
+                20,
+                20,
+                MediaQuery.of(context).viewInsets.bottom + 20,
+              ),
               decoration: const BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -64,15 +72,24 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                       Expanded(
                         child: Text(
                           med.name,
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
-                      IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(ctx)),
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () => Navigator.pop(ctx),
+                      ),
                     ],
                   ),
                   Text(
                     '${med.genericName} • Available: $availableUnits ${med.unitName}s',
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                   const SizedBox(height: 16),
 
@@ -82,18 +99,27 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                       children: [
                         Expanded(
                           child: ChoiceChip(
-                            label: Center(child: Text('Full ${med.packType.label} (${AppFormatters.currency(med.salePrice)})')),
+                            label: Center(
+                              child: Text(
+                                'Full ${med.packType.label} (${AppFormatters.currency(med.salePrice)})',
+                              ),
+                            ),
                             selected: !isLoose,
                             selectedColor: AppColors.primaryLight,
                             onSelected: (selected) {
-                              if (selected) setModalState(() => isLoose = false);
+                              if (selected)
+                                setModalState(() => isLoose = false);
                             },
                           ),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: ChoiceChip(
-                            label: Center(child: Text('Loose ${med.unitName} (${AppFormatters.currency(med.loosePrice)})')),
+                            label: Center(
+                              child: Text(
+                                'Loose ${med.unitName} (${AppFormatters.currency(med.loosePrice)})',
+                              ),
+                            ),
                             selected: isLoose,
                             selectedColor: AppColors.primaryLight,
                             onSelected: (selected) {
@@ -112,19 +138,30 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                     children: [
                       const Text(
                         'Quantity:',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       Row(
                         children: [
                           IconButton.outlined(
                             icon: const Icon(Icons.remove),
-                            onPressed: quantity > 1 ? () => setModalState(() => quantity--) : null,
+                            onPressed: quantity > 1
+                                ? () => setModalState(() => quantity--)
+                                : null,
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
                             child: Text(
                               '$quantity',
-                              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                           IconButton.outlined(
@@ -140,10 +177,20 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Total Amount:', style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+                      const Text(
+                        'Total Amount:',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
                       Text(
                         AppFormatters.currency(lineTotal),
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primaryDark),
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primaryDark,
+                        ),
                       ),
                     ],
                   ),
@@ -155,12 +202,15 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                         medicine: med,
                         isLoose: isLoose,
                         quantity: quantity,
-                        inventoryProvider: inventory,
+                        inventoryViewModel: inventory,
                       );
                       Navigator.pop(ctx);
                       if (error != null) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(error), backgroundColor: AppColors.danger),
+                          SnackBar(
+                            content: Text(error),
+                            backgroundColor: AppColors.danger,
+                          ),
                         );
                       }
                     },
@@ -177,8 +227,8 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final billing = context.watch<BillingProvider>();
-    final inventory = context.watch<InventoryProvider>();
+    final billing = context.watch<BillingViewModel>();
+    final inventory = context.watch<InventoryViewModel>();
     final cartItems = billing.cartItems;
     if (_customerNameController.text != billing.customerName) {
       _customerNameController.text = billing.customerName;
@@ -193,12 +243,12 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
         title: const Text('New Sale (Billing)'),
         leading: widget.isEmbedded
             ? (widget.onOpenDrawer != null
-                ? IconButton(
-                    icon: const Icon(Icons.menu),
-                    tooltip: 'Open Menu',
-                    onPressed: widget.onOpenDrawer,
-                  )
-                : null)
+                  ? IconButton(
+                      icon: const Icon(Icons.menu),
+                      tooltip: 'Open Menu',
+                      onPressed: widget.onOpenDrawer,
+                    )
+                  : null)
             : const BackButton(),
         actions: [
           IconButton(
@@ -216,7 +266,10 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                 : () {
                     billing.holdCurrentBill();
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Bill parked in Held Bills'), backgroundColor: AppColors.primary),
+                      const SnackBar(
+                        content: Text('Bill parked in Held Bills'),
+                        backgroundColor: AppColors.primary,
+                      ),
                     );
                   },
           ),
@@ -224,8 +277,10 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
             tooltip: 'Billing Options',
             onSelected: (val) {
               if (val == 'held') Navigator.pushNamed(context, '/held-bills');
-              if (val == 'history') Navigator.pushNamed(context, '/sales-history');
-              if (val == 'return') Navigator.pushNamed(context, '/sales-return');
+              if (val == 'history')
+                Navigator.pushNamed(context, '/sales-history');
+              if (val == 'return')
+                Navigator.pushNamed(context, '/sales-return');
             },
             itemBuilder: (_) => [
               PopupMenuItem(
@@ -277,7 +332,11 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
               decoration: InputDecoration(
                 labelText: 'Customer Name (Optional)',
                 hintText: 'Walk-in Customer',
-                prefixIcon: const Icon(Icons.person_outline, size: 20, color: AppColors.primary),
+                prefixIcon: const Icon(
+                  Icons.person_outline,
+                  size: 20,
+                  color: AppColors.primary,
+                ),
                 suffixIcon: _customerNameController.text.isNotEmpty
                     ? IconButton(
                         icon: const Icon(Icons.clear, size: 18),
@@ -287,7 +346,10 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                         },
                       )
                     : null,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
               ),
               onChanged: (val) => billing.setCustomerName(val),
             ),
@@ -308,21 +370,30 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                       med.barcode.contains(query);
                 });
               },
-              displayStringForOption: (med) => '${med.name} (${AppFormatters.currency(med.salePrice)})',
+              displayStringForOption: (med) =>
+                  '${med.name} (${AppFormatters.currency(med.salePrice)})',
               onSelected: (med) {
                 _showAddMedicineDialog(context, med);
               },
-              fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
-                return TextField(
-                  controller: controller,
-                  focusNode: focusNode,
-                  decoration: const InputDecoration(
-                    hintText: 'Search medicine name, barcode or formula...',
-                    prefixIcon: Icon(Icons.search, size: 20, color: AppColors.textSecondary),
-                    contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  ),
-                );
-              },
+              fieldViewBuilder:
+                  (context, controller, focusNode, onFieldSubmitted) {
+                    return TextField(
+                      controller: controller,
+                      focusNode: focusNode,
+                      decoration: const InputDecoration(
+                        hintText: 'Search medicine name, barcode or formula...',
+                        prefixIcon: Icon(
+                          Icons.search,
+                          size: 20,
+                          color: AppColors.textSecondary,
+                        ),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                      ),
+                    );
+                  },
             ),
           ),
 
@@ -352,12 +423,18 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                   children: [
                                     Text(
                                       item.medicineName,
-                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14,
+                                      ),
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
                                       '${item.isLoose ? "Loose Unit" : "Full Pack"} • ${AppFormatters.currency(item.unitPrice)} each',
-                                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: AppColors.textSecondary,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -365,19 +442,36 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                               Row(
                                 children: [
                                   IconButton(
-                                    icon: const Icon(Icons.remove_circle_outline, size: 20),
+                                    icon: const Icon(
+                                      Icons.remove_circle_outline,
+                                      size: 20,
+                                    ),
                                     onPressed: () {
-                                      billing.updateItemQuantity(index, item.quantity - 1, inventory);
+                                      billing.updateItemQuantity(
+                                        index,
+                                        item.quantity - 1,
+                                        inventory,
+                                      );
                                     },
                                   ),
                                   Text(
                                     '${item.quantity}',
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                    ),
                                   ),
                                   IconButton(
-                                    icon: const Icon(Icons.add_circle_outline, size: 20),
+                                    icon: const Icon(
+                                      Icons.add_circle_outline,
+                                      size: 20,
+                                    ),
                                     onPressed: () {
-                                      billing.updateItemQuantity(index, item.quantity + 1, inventory);
+                                      billing.updateItemQuantity(
+                                        index,
+                                        item.quantity + 1,
+                                        inventory,
+                                      );
                                     },
                                   ),
                                 ],
@@ -388,10 +482,18 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                 children: [
                                   Text(
                                     AppFormatters.currency(item.lineTotal),
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.primaryDark),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                      color: AppColors.primaryDark,
+                                    ),
                                   ),
                                   IconButton(
-                                    icon: const Icon(Icons.delete_outline, size: 18, color: AppColors.danger),
+                                    icon: const Icon(
+                                      Icons.delete_outline,
+                                      size: 18,
+                                      color: AppColors.danger,
+                                    ),
                                     onPressed: () => billing.removeItem(index),
                                   ),
                                 ],
@@ -420,8 +522,20 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Subtotal:', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                        Text(AppFormatters.currency(billing.subtotal), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                        const Text(
+                          'Subtotal:',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        Text(
+                          AppFormatters.currency(billing.subtotal),
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -430,7 +544,13 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                       children: [
                         Row(
                           children: [
-                            const Text('Discount:', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                            const Text(
+                              'Discount:',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
                             const SizedBox(width: 8),
                             InkWell(
                               onTap: () {
@@ -441,13 +561,23 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                     content: TextField(
                                       controller: _discountController,
                                       keyboardType: TextInputType.number,
-                                      decoration: const InputDecoration(labelText: 'Discount Amount (Rs)', hintText: '0'),
+                                      decoration: const InputDecoration(
+                                        labelText: 'Discount Amount (Rs)',
+                                        hintText: '0',
+                                      ),
                                     ),
                                     actions: [
-                                      TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+                                      TextButton(
+                                        onPressed: () => Navigator.pop(ctx),
+                                        child: const Text('Cancel'),
+                                      ),
                                       ElevatedButton(
                                         onPressed: () {
-                                          final val = double.tryParse(_discountController.text) ?? 0.0;
+                                          final val =
+                                              double.tryParse(
+                                                _discountController.text,
+                                              ) ??
+                                              0.0;
                                           billing.setDiscount(val);
                                           Navigator.pop(ctx);
                                         },
@@ -457,27 +587,53 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                   ),
                                 );
                               },
-                              child: const Text('(Change)', style: TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.bold)),
+                              child: const Text(
+                                '(Change)',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ),
                           ],
                         ),
-                        Text('- ${AppFormatters.currency(billing.discount)}', style: const TextStyle(fontSize: 13, color: AppColors.danger, fontWeight: FontWeight.w600)),
+                        Text(
+                          '- ${AppFormatters.currency(billing.discount)}',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.danger,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ],
                     ),
                     const Divider(height: 16),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Net Total:', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                        const Text(
+                          'Net Total:',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         Text(
                           AppFormatters.currency(billing.netTotal),
-                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.primaryDark),
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primaryDark,
+                          ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 12),
                     ElevatedButton(
-                      style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                      ),
                       onPressed: () {
                         Navigator.pushNamed(context, '/payment');
                       },
@@ -492,4 +648,3 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
     );
   }
 }
-

@@ -1,3 +1,5 @@
+import '../firebase/firestore_collections.dart';
+
 enum PaymentMethod {
   cash('Cash'),
   card('Card'),
@@ -11,12 +13,21 @@ class SplitPaymentDetails {
   final double cashAmount;
   final double cardAmount;
 
-  const SplitPaymentDetails({
-    this.cashAmount = 0.0,
-    this.cardAmount = 0.0,
-  });
+  const SplitPaymentDetails({this.cashAmount = 0.0, this.cardAmount = 0.0});
 
   double get total => cashAmount + cardAmount;
+
+  Map<String, dynamic> toMap() => {
+    'cashAmount': cashAmount,
+    'cardAmount': cardAmount,
+  };
+
+  factory SplitPaymentDetails.fromMap(Map<String, dynamic> map) {
+    return SplitPaymentDetails(
+      cashAmount: FirestoreParsers.parseDouble(map['cashAmount']),
+      cardAmount: FirestoreParsers.parseDouble(map['cardAmount']),
+    );
+  }
 }
 
 class SaleItem {
@@ -43,6 +54,39 @@ class SaleItem {
   });
 
   int get totalSmallestUnits => isLoose ? quantity : (quantity * unitsPerPack);
+
+  Map<String, dynamic> toMap() => {
+    'medicineId': medicineId,
+    'medicineName': medicineName,
+    'genericName': genericName,
+    'isLoose': isLoose,
+    'quantity': quantity,
+    'unitsPerPack': unitsPerPack,
+    'unitPrice': unitPrice,
+    'lineTotal': lineTotal,
+    'batchAllocations': batchAllocations,
+  };
+
+  factory SaleItem.fromMap(Map<String, dynamic> map) {
+    final rawAlloc = map['batchAllocations'];
+    final alloc = <String, int>{};
+    if (rawAlloc is Map) {
+      for (final e in rawAlloc.entries) {
+        alloc[e.key.toString()] = FirestoreParsers.parseInt(e.value);
+      }
+    }
+    return SaleItem(
+      medicineId: map['medicineId']?.toString() ?? '',
+      medicineName: map['medicineName']?.toString() ?? '',
+      genericName: map['genericName']?.toString() ?? '',
+      isLoose: FirestoreParsers.parseBool(map['isLoose']),
+      quantity: FirestoreParsers.parseInt(map['quantity']),
+      unitsPerPack: FirestoreParsers.parseInt(map['unitsPerPack'], fallback: 1),
+      unitPrice: FirestoreParsers.parseDouble(map['unitPrice']),
+      lineTotal: FirestoreParsers.parseDouble(map['lineTotal']),
+      batchAllocations: alloc,
+    );
+  }
 }
 
 class Sale {
@@ -81,6 +125,55 @@ class Sale {
   });
 
   double get profit => (netTotal - estimatedCost).clamp(0, double.infinity);
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'invoiceNumber': invoiceNumber,
+    'date': FirestoreParsers.toTimestamp(date),
+    'customerName': customerName,
+    'items': items.map((e) => e.toMap()).toList(),
+    'subtotal': subtotal,
+    'discount': discount,
+    'netTotal': netTotal,
+    'paymentMethod': paymentMethod.name,
+    'splitPayment': splitPayment?.toMap(),
+    'cashTendered': cashTendered,
+    'changeAmount': changeAmount,
+    'staffId': staffId,
+    'staffName': staffName,
+    'estimatedCost': estimatedCost,
+  };
+
+  factory Sale.fromMap(Map<String, dynamic> map, {String? id}) {
+    final rawItems = map['items'] as List? ?? const [];
+    final rawSplit = map['splitPayment'];
+    return Sale(
+      id: id ?? map['id']?.toString() ?? '',
+      invoiceNumber: map['invoiceNumber']?.toString() ?? '',
+      date: FirestoreParsers.parseDate(map['date']),
+      customerName: map['customerName']?.toString() ?? 'Walk-in Customer',
+      items: rawItems
+          .whereType<Map>()
+          .map((m) => SaleItem.fromMap(Map<String, dynamic>.from(m)))
+          .toList(),
+      subtotal: FirestoreParsers.parseDouble(map['subtotal']),
+      discount: FirestoreParsers.parseDouble(map['discount']),
+      netTotal: FirestoreParsers.parseDouble(map['netTotal']),
+      paymentMethod: FirestoreParsers.parseEnum(
+        PaymentMethod.values,
+        map['paymentMethod'],
+        PaymentMethod.cash,
+      ),
+      splitPayment: rawSplit is Map
+          ? SplitPaymentDetails.fromMap(Map<String, dynamic>.from(rawSplit))
+          : null,
+      cashTendered: FirestoreParsers.parseDouble(map['cashTendered']),
+      changeAmount: FirestoreParsers.parseDouble(map['changeAmount']),
+      staffId: map['staffId']?.toString() ?? '',
+      staffName: map['staffName']?.toString() ?? '',
+      estimatedCost: FirestoreParsers.parseDouble(map['estimatedCost']),
+    );
+  }
 }
 
 class HeldBill {
@@ -100,6 +193,28 @@ class HeldBill {
 
   double get subtotal => items.fold(0.0, (sum, item) => sum + item.lineTotal);
   double get netTotal => (subtotal - discount).clamp(0, double.infinity);
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'customerName': customerName,
+    'items': items.map((e) => e.toMap()).toList(),
+    'discount': discount,
+    'timestamp': FirestoreParsers.toTimestamp(timestamp),
+  };
+
+  factory HeldBill.fromMap(Map<String, dynamic> map, {String? id}) {
+    final rawItems = map['items'] as List? ?? const [];
+    return HeldBill(
+      id: id ?? map['id']?.toString() ?? '',
+      customerName: map['customerName']?.toString() ?? 'Walk-in Customer',
+      items: rawItems
+          .whereType<Map>()
+          .map((m) => SaleItem.fromMap(Map<String, dynamic>.from(m)))
+          .toList(),
+      discount: FirestoreParsers.parseDouble(map['discount']),
+      timestamp: FirestoreParsers.parseDate(map['timestamp']),
+    );
+  }
 }
 
 class SaleReturnItem {
@@ -118,6 +233,26 @@ class SaleReturnItem {
     required this.unitPrice,
     required this.refundAmount,
   });
+
+  Map<String, dynamic> toMap() => {
+    'medicineId': medicineId,
+    'medicineName': medicineName,
+    'isLoose': isLoose,
+    'returnQuantity': returnQuantity,
+    'unitPrice': unitPrice,
+    'refundAmount': refundAmount,
+  };
+
+  factory SaleReturnItem.fromMap(Map<String, dynamic> map) {
+    return SaleReturnItem(
+      medicineId: map['medicineId']?.toString() ?? '',
+      medicineName: map['medicineName']?.toString() ?? '',
+      isLoose: FirestoreParsers.parseBool(map['isLoose']),
+      returnQuantity: FirestoreParsers.parseInt(map['returnQuantity']),
+      unitPrice: FirestoreParsers.parseDouble(map['unitPrice']),
+      refundAmount: FirestoreParsers.parseDouble(map['refundAmount']),
+    );
+  }
 }
 
 class SaleReturn {
@@ -142,5 +277,34 @@ class SaleReturn {
     required this.reason,
     required this.refundMethod,
   });
-}
 
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'returnNumber': returnNumber,
+    'invoiceNumber': invoiceNumber,
+    'date': FirestoreParsers.toTimestamp(date),
+    'customerName': customerName,
+    'items': items.map((e) => e.toMap()).toList(),
+    'totalRefund': totalRefund,
+    'reason': reason,
+    'refundMethod': refundMethod,
+  };
+
+  factory SaleReturn.fromMap(Map<String, dynamic> map, {String? id}) {
+    final rawItems = map['items'] as List? ?? const [];
+    return SaleReturn(
+      id: id ?? map['id']?.toString() ?? '',
+      returnNumber: map['returnNumber']?.toString() ?? '',
+      invoiceNumber: map['invoiceNumber']?.toString() ?? '',
+      date: FirestoreParsers.parseDate(map['date']),
+      customerName: map['customerName']?.toString() ?? 'Walk-in Customer',
+      items: rawItems
+          .whereType<Map>()
+          .map((m) => SaleReturnItem.fromMap(Map<String, dynamic>.from(m)))
+          .toList(),
+      totalRefund: FirestoreParsers.parseDouble(map['totalRefund']),
+      reason: map['reason']?.toString() ?? '',
+      refundMethod: map['refundMethod']?.toString() ?? 'Cash',
+    );
+  }
+}

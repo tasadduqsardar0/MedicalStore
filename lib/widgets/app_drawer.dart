@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../core/app_colors.dart';
-import '../providers/auth_provider.dart';
-import '../providers/settings_provider.dart';
+import '../viewmodels/auth_view_model.dart';
+import '../viewmodels/settings_view_model.dart';
 import 'alert_chip.dart';
 
 class AppDrawer extends StatelessWidget {
@@ -12,8 +13,8 @@ class AppDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.watch<AuthProvider>();
-    final settings = context.watch<SettingsProvider>().settings;
+    final auth = context.watch<AuthViewModel>();
+    final settings = context.watch<SettingsViewModel>().settings;
     final user = auth.currentUser;
     final isOwner = auth.isOwner;
     final isRealOwner = auth.isRealOwner;
@@ -39,7 +40,11 @@ class AppDrawer extends StatelessWidget {
                       color: AppColors.primary,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.local_pharmacy_rounded, color: Colors.white, size: 28),
+                    child: const Icon(
+                      Icons.local_pharmacy_rounded,
+                      color: Colors.white,
+                      size: 28,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -136,7 +141,10 @@ class AppDrawer extends StatelessWidget {
                   if (isOwner) ...[
                     const Divider(height: 24),
                     const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 6,
+                      ),
                       child: Text(
                         'OWNER ONLY',
                         style: TextStyle(
@@ -200,7 +208,11 @@ class AppDrawer extends StatelessWidget {
             // Logout Footer
             const Divider(height: 1),
             ListTile(
-              leading: const Icon(Icons.logout, color: AppColors.danger, size: 22),
+              leading: const Icon(
+                Icons.logout,
+                color: AppColors.danger,
+                size: 22,
+              ),
               title: const Text(
                 'Logout',
                 style: TextStyle(
@@ -222,7 +234,9 @@ class AppDrawer extends StatelessWidget {
                       ),
                       ElevatedButton(
                         onPressed: () => Navigator.pop(ctx, true),
-                        style: ElevatedButton.styleFrom(backgroundColor: AppColors.danger),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.danger,
+                        ),
                         child: const Text('Logout'),
                       ),
                     ],
@@ -232,7 +246,8 @@ class AppDrawer extends StatelessWidget {
                 if (confirm == true) {
                   Navigator.pop(context); // Close drawer
                   auth.logout();
-                  Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
+                  Navigator.of(context)
+                      .pushNamedAndRemoveUntil('/login', (route) => false);
                 }
               },
             ),
@@ -274,4 +289,3 @@ class _DrawerItem extends StatelessWidget {
     );
   }
 }
-

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../core/role_guard.dart';
 import '../../widgets/empty_state.dart';
-import '../../providers/finance_provider.dart';
+import '../../viewmodels/finance_view_model.dart';
 
 class DailyClosingSummaryScreen extends StatelessWidget {
   const DailyClosingSummaryScreen({super.key});
@@ -14,10 +15,8 @@ class DailyClosingSummaryScreen extends StatelessWidget {
     return RoleGuard(
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(
-          title: const Text('Daily Closing Summaries'),
-        ),
-        body: Consumer<FinanceProvider>(
+        appBar: AppBar(title: const Text('Daily Closing Summaries')),
+        body: Consumer<FinanceViewModel>(
           builder: (context, financeProvider, _) {
             final closings = financeProvider.dailyClosings;
 
@@ -49,20 +48,34 @@ class DailyClosingSummaryScreen extends StatelessWidget {
                           children: [
                             Text(
                               AppFormatters.date(dcs.date),
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
                             ),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
                               decoration: BoxDecoration(
                                 color: isMatch
                                     ? AppColors.successLight
-                                    : (isShortage ? AppColors.dangerLight : AppColors.infoLight),
+                                    : (isShortage
+                                          ? AppColors.dangerLight
+                                          : AppColors.infoLight),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
-                                isMatch ? 'Balanced (Exact)' : (isShortage ? 'Shortage' : 'Excess'),
+                                isMatch
+                                    ? 'Balanced (Exact)'
+                                    : (isShortage ? 'Shortage' : 'Excess'),
                                 style: TextStyle(
-                                  color: isMatch ? AppColors.success : (isShortage ? AppColors.danger : AppColors.info),
+                                  color: isMatch
+                                      ? AppColors.success
+                                      : (isShortage
+                                            ? AppColors.danger
+                                            : AppColors.info),
                                   fontWeight: FontWeight.bold,
                                   fontSize: 11,
                                 ),
@@ -71,27 +84,72 @@ class DailyClosingSummaryScreen extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 4),
-                        Text('Reconciled by: ${dcs.closedBy}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        Text(
+                          'Reconciled by: ${dcs.closedBy}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
                         const Divider(height: 18),
 
-                        _SummaryRow(label: 'Total Sales Revenue:', value: AppFormatters.currency(dcs.totalSales), isBold: true),
-                        _SummaryRow(label: '• Cash Sales:', value: AppFormatters.currency(dcs.cashSales)),
-                        _SummaryRow(label: '• Card Sales:', value: AppFormatters.currency(dcs.cardSales)),
-                        _SummaryRow(label: 'Total Shift Expenses:', value: '- ${AppFormatters.currency(dcs.totalExpenses)}', color: AppColors.danger),
+                        _SummaryRow(
+                          label: 'Total Sales Revenue:',
+                          value: AppFormatters.currency(dcs.totalSales),
+                          isBold: true,
+                        ),
+                        _SummaryRow(
+                          label: '• Cash Sales:',
+                          value: AppFormatters.currency(dcs.cashSales),
+                        ),
+                        _SummaryRow(
+                          label: '• Card Sales:',
+                          value: AppFormatters.currency(dcs.cardSales),
+                        ),
+                        _SummaryRow(
+                          label: 'Total Shift Expenses:',
+                          value:
+                              '- ${AppFormatters.currency(dcs.totalExpenses)}',
+                          color: AppColors.danger,
+                        ),
                         const Divider(height: 14),
 
-                        _SummaryRow(label: 'Opening Cash Float:', value: AppFormatters.currency(dcs.openingCash)),
-                        _SummaryRow(label: 'Expected Till Cash:', value: AppFormatters.currency(dcs.expectedCashInDrawer)),
-                        _SummaryRow(label: 'Physical Counted Cash:', value: AppFormatters.currency(dcs.actualCashCounted), isBold: true),
+                        _SummaryRow(
+                          label: 'Opening Cash Float:',
+                          value: AppFormatters.currency(dcs.openingCash),
+                        ),
+                        _SummaryRow(
+                          label: 'Expected Till Cash:',
+                          value: AppFormatters.currency(
+                            dcs.expectedCashInDrawer,
+                          ),
+                        ),
+                        _SummaryRow(
+                          label: 'Physical Counted Cash:',
+                          value: AppFormatters.currency(dcs.actualCashCounted),
+                          isBold: true,
+                        ),
                         _SummaryRow(
                           label: 'Discrepancy / Variance:',
-                          value: '${dcs.difference >= 0 ? "+" : ""}${AppFormatters.currency(dcs.difference)}',
+                          value:
+                              '${dcs.difference >= 0 ? "+" : ""}${AppFormatters.currency(dcs.difference)}',
                           isBold: true,
-                          color: isMatch ? AppColors.success : (isShortage ? AppColors.danger : AppColors.info),
+                          color: isMatch
+                              ? AppColors.success
+                              : (isShortage
+                                    ? AppColors.danger
+                                    : AppColors.info),
                         ),
                         if (dcs.notes.isNotEmpty) ...[
                           const SizedBox(height: 6),
-                          Text('Notes: ${dcs.notes}', style: const TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: AppColors.textTertiary)),
+                          Text(
+                            'Notes: ${dcs.notes}',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontStyle: FontStyle.italic,
+                              color: AppColors.textTertiary,
+                            ),
+                          ),
                         ],
                       ],
                     ),
@@ -126,7 +184,14 @@ class _SummaryRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(fontSize: 12, fontWeight: isBold ? FontWeight.bold : FontWeight.normal, color: AppColors.textSecondary)),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+              color: AppColors.textSecondary,
+            ),
+          ),
           Text(
             value,
             style: TextStyle(
@@ -140,4 +205,3 @@ class _SummaryRow extends StatelessWidget {
     );
   }
 }
-

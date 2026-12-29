@@ -41,7 +41,10 @@ class MockBillingRepository implements BillingRepository {
   @override
   Sale? getSaleByInvoiceNumber(String invoiceNumber) {
     try {
-      return _sales.firstWhere((s) => s.invoiceNumber.toLowerCase() == invoiceNumber.trim().toLowerCase());
+      return _sales.firstWhere(
+        (s) =>
+            s.invoiceNumber.toLowerCase() == invoiceNumber.trim().toLowerCase(),
+      );
     } catch (_) {
       return null;
     }
@@ -83,6 +86,8 @@ class MockBillingRepository implements BillingRepository {
   void loadDemoData() {
     clearData();
     _sales.addAll(DemoData.sales);
+    _heldBills.addAll(DemoData.heldBills);
+    _returns.addAll(DemoData.saleReturns);
   }
 
   @override
@@ -92,4 +97,3 @@ class MockBillingRepository implements BillingRepository {
     _returns.clear();
   }
 }
-

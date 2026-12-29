@@ -1,7 +1,6 @@
-enum UserRole {
-  owner,
-  staff,
-}
+import '../firebase/firestore_collections.dart';
+
+enum UserRole { owner, staff }
 
 class User {
   final String id;
@@ -48,5 +47,34 @@ class User {
       recoveryCode: recoveryCode ?? this.recoveryCode,
     );
   }
-}
 
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'name': name,
+      'username': username,
+      'password': password,
+      'role': role.name,
+      'phone': phone,
+      'isActive': isActive,
+      'recoveryCode': recoveryCode,
+    };
+  }
+
+  factory User.fromMap(Map<String, dynamic> map, {String? id}) {
+    return User(
+      id: id ?? map['id']?.toString() ?? '',
+      name: map['name']?.toString() ?? '',
+      username: map['username']?.toString() ?? '',
+      password: map['password']?.toString() ?? '',
+      role: FirestoreParsers.parseEnum(
+        UserRole.values,
+        map['role'],
+        UserRole.staff,
+      ),
+      phone: map['phone']?.toString() ?? '',
+      isActive: FirestoreParsers.parseBool(map['isActive'], fallback: true),
+      recoveryCode: map['recoveryCode']?.toString() ?? '',
+    );
+  }
+}

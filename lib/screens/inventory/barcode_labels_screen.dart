@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../widgets/empty_state.dart';
-import '../../providers/inventory_provider.dart';
-import '../../providers/settings_provider.dart';
+import '../../viewmodels/inventory_view_model.dart';
+import '../../viewmodels/settings_view_model.dart';
 
 class BarcodeLabelsScreen extends StatelessWidget {
   const BarcodeLabelsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final inventory = context.watch<InventoryProvider>();
-    final settings = context.watch<SettingsProvider>().settings;
-    final medicines = inventory.allMedicines.where((m) => m.barcode.isNotEmpty).toList();
+    final inventory = context.watch<InventoryViewModel>();
+    final settings = context.watch<SettingsViewModel>().settings;
+    final medicines = inventory.allMedicines
+        .where((m) => m.barcode.isNotEmpty)
+        .toList();
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -28,7 +31,9 @@ class BarcodeLabelsScreen extends StatelessWidget {
                 : () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text('Sent barcode labels to thermal label printer'),
+                        content: Text(
+                          'Sent barcode labels to thermal label printer',
+                        ),
                         backgroundColor: AppColors.success,
                       ),
                     );
@@ -67,14 +72,22 @@ class BarcodeLabelsScreen extends StatelessWidget {
                     children: [
                       Text(
                         settings.storeName,
-                        style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.textSecondary),
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textSecondary,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
                       Text(
                         med.name,
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                        ),
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -101,12 +114,20 @@ class BarcodeLabelsScreen extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         med.barcode,
-                        style: const TextStyle(fontSize: 9, fontFamily: 'monospace', letterSpacing: 1.0),
+                        style: const TextStyle(
+                          fontSize: 9,
+                          fontFamily: 'monospace',
+                          letterSpacing: 1.0,
+                        ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         AppFormatters.currency(med.salePrice),
-                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.primaryDark),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primaryDark,
+                        ),
                       ),
                     ],
                   ),
@@ -116,4 +137,3 @@ class BarcodeLabelsScreen extends StatelessWidget {
     );
   }
 }
-

@@ -1,22 +1,24 @@
-import 'package:flutter/material.dart';
-import '../data/models/supplier_model.dart';
-import '../data/models/purchase_order_model.dart';
 import '../data/models/batch_model.dart';
+import '../data/models/purchase_order_model.dart';
+import '../data/models/supplier_model.dart';
 import '../data/repositories/supplier_repository.dart';
-import 'inventory_provider.dart';
+import 'base_view_model.dart';
+import 'inventory_view_model.dart';
 
-class SupplierProvider extends ChangeNotifier {
+/// ViewModel managing suppliers, supplier ledgers, purchase orders,
+/// goods receiving into inventory, and purchase returns.
+class SupplierViewModel extends BaseViewModel {
   final SupplierRepository _supplierRepository;
   String _searchQuery = '';
 
-  SupplierProvider({required SupplierRepository supplierRepository})
-      : _supplierRepository = supplierRepository;
+  SupplierViewModel({required SupplierRepository supplierRepository})
+    : _supplierRepository = supplierRepository;
 
   String get searchQuery => _searchQuery;
 
   void setSearchQuery(String query) {
     _searchQuery = query;
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   List<Supplier> get allSuppliers => _supplierRepository.getSuppliers();
@@ -31,24 +33,28 @@ class SupplierProvider extends ChangeNotifier {
     }).toList();
   }
 
-  Supplier? getSupplierById(String id) => _supplierRepository.getSupplierById(id);
+  Supplier? getSupplierById(String id) =>
+      _supplierRepository.getSupplierById(id);
 
   void addSupplier(Supplier supplier) {
     _supplierRepository.addSupplier(supplier);
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   void updateSupplier(Supplier supplier) {
     _supplierRepository.updateSupplier(supplier);
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   void deleteSupplier(String id) {
     _supplierRepository.deleteSupplier(id);
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   // --- Ledger ---
+  List<SupplierLedgerEntry> get allLedgerEntries =>
+      _supplierRepository.getLedgerEntries();
+
   List<SupplierLedgerEntry> getLedgerForSupplier(String supplierId) {
     return _supplierRepository.getLedgerForSupplier(supplierId);
   }
@@ -62,7 +68,10 @@ class SupplierProvider extends ChangeNotifier {
     final sup = getSupplierById(supplierId);
     if (sup == null) return;
 
-    final newBalance = (sup.balancePayable - amount).clamp(0.0, double.infinity);
+    final newBalance = (sup.balancePayable - amount).clamp(
+      0.0,
+      double.infinity,
+    );
     final entry = SupplierLedgerEntry(
       id: 'ledg-${DateTime.now().millisecondsSinceEpoch}',
       supplierId: supplierId,
@@ -74,30 +83,32 @@ class SupplierProvider extends ChangeNotifier {
       balanceAfter: newBalance,
     );
     _supplierRepository.addLedgerEntry(entry);
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   // --- Purchase Orders ---
-  List<PurchaseOrder> get purchaseOrders => _supplierRepository.getPurchaseOrders();
+  List<PurchaseOrder> get purchaseOrders =>
+      _supplierRepository.getPurchaseOrders();
 
-  PurchaseOrder? getPurchaseOrderById(String id) => _supplierRepository.getPurchaseOrderById(id);
+  PurchaseOrder? getPurchaseOrderById(String id) =>
+      _supplierRepository.getPurchaseOrderById(id);
 
   void createPurchaseOrder(PurchaseOrder order) {
     _supplierRepository.addPurchaseOrder(order);
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   void updatePurchaseOrderStatus(String orderId, POStatus status) {
     final po = getPurchaseOrderById(orderId);
     if (po != null) {
       _supplierRepository.updatePurchaseOrder(po.copyWith(status: status));
-      notifyListeners();
+      notifyListenersSafely();
     }
   }
 
   int get nextPOSuffix => _supplierRepository.getNextPOSequence();
 
-  // --- Goods Received (Creates Batches in Inventory!) ---
+  // --- Goods Received (Creates Batches in Inventory) ---
   void receiveGoods({
     required String? poId,
     required String supplierId,
@@ -108,12 +119,11 @@ class SupplierProvider extends ChangeNotifier {
     required int packQuantity,
     required int unitsPerPack,
     required double purchasePrice,
-    required InventoryProvider inventoryProvider,
+    required InventoryViewModel inventoryViewModel,
   }) {
     final totalUnits = packQuantity * unitsPerPack;
     final totalBill = packQuantity * purchasePrice;
 
-    // 1. Create or update batch in inventory
     final newBatch = Batch(
       id: 'bat-${DateTime.now().millisecondsSinceEpoch}',
       medicineId: medicineId,
@@ -122,9 +132,8 @@ class SupplierProvider extends ChangeNotifier {
       quantityUnits: totalUnits,
       purchasePrice: purchasePrice,
     );
-    inventoryProvider.addBatch(newBatch);
+    inventoryViewModel.addBatch(newBatch);
 
-    // 2. Update Supplier balance payable & ledger
     final sup = getSupplierById(supplierId);
     final newBal = (sup?.balancePayable ?? 0.0) + totalBill;
     final ledgerEntry = SupplierLedgerEntry(
@@ -133,22 +142,24 @@ class SupplierProvider extends ChangeNotifier {
       type: SupplierLedgerType.goodsReceived,
       amount: totalBill,
       date: DateTime.now(),
-      reference: 'GRN-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
-      notes: 'Received $packQuantity packs of $medicineName (Batch: $batchNumber)',
+      reference:
+          'GRN-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
+      notes:
+          'Received $packQuantity packs of $medicineName (Batch: $batchNumber)',
       balanceAfter: newBal,
     );
     _supplierRepository.addLedgerEntry(ledgerEntry);
 
-    // 3. Mark PO as received if attached
     if (poId != null) {
       updatePurchaseOrderStatus(poId, POStatus.received);
     }
 
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   // --- Purchase Return ---
-  List<PurchaseReturn> get purchaseReturns => _supplierRepository.getPurchaseReturns();
+  List<PurchaseReturn> get purchaseReturns =>
+      _supplierRepository.getPurchaseReturns();
 
   void createPurchaseReturn({
     required String supplierId,
@@ -160,7 +171,7 @@ class SupplierProvider extends ChangeNotifier {
     required int unitsPerPack,
     required double unitPrice,
     required String reason,
-    required InventoryProvider inventoryProvider,
+    required InventoryViewModel inventoryViewModel,
   }) {
     final totalAmount = packQuantity * unitPrice;
     final ret = PurchaseReturn(
@@ -179,19 +190,20 @@ class SupplierProvider extends ChangeNotifier {
     );
     _supplierRepository.addPurchaseReturn(ret);
 
-    // Deduct stock from the batch
-    final batches = inventoryProvider.getBatchesForMedicine(medicineId);
+    final batches = inventoryViewModel.getBatchesForMedicine(medicineId);
     final bIdx = batches.indexWhere((b) => b.batchNumber == batchNumber);
     if (bIdx != -1) {
       final batch = batches[bIdx];
       final deduction = packQuantity * unitsPerPack;
       final newQty = (batch.quantityUnits - deduction).clamp(0, 999999);
-      inventoryProvider.updateBatch(batch.copyWith(quantityUnits: newQty));
+      inventoryViewModel.updateBatch(batch.copyWith(quantityUnits: newQty));
     }
 
-    // Update supplier ledger (credit note)
     final sup = getSupplierById(supplierId);
-    final newBal = ((sup?.balancePayable ?? 0.0) - totalAmount).clamp(0.0, double.infinity);
+    final newBal = ((sup?.balancePayable ?? 0.0) - totalAmount).clamp(
+      0.0,
+      double.infinity,
+    );
     final ledgerEntry = SupplierLedgerEntry(
       id: 'ledg-${DateTime.now().millisecondsSinceEpoch}',
       supplierId: supplierId,
@@ -204,21 +216,23 @@ class SupplierProvider extends ChangeNotifier {
     );
     _supplierRepository.addLedgerEntry(ledgerEntry);
 
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   double get totalBalancePayable {
-    return _supplierRepository.getSuppliers().fold(0.0, (sum, s) => sum + s.balancePayable);
+    return _supplierRepository.getSuppliers().fold(
+      0.0,
+      (sum, s) => sum + s.balancePayable,
+    );
   }
 
   void loadDemoData() {
     _supplierRepository.loadDemoData();
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   void clearData() {
     _supplierRepository.clearData();
-    notifyListeners();
+    notifyListenersSafely();
   }
 }
-

@@ -54,6 +54,7 @@ class MockFinanceRepository implements FinanceRepository {
   void loadDemoData() {
     clearData();
     _expenses.addAll(DemoData.expenses);
+    _closings.addAll(DemoData.dailyClosings);
     _currentRegister = CashRegister(
       id: 'reg-1',
       openingTime: DateTime.now().subtract(const Duration(hours: 6)),
@@ -75,4 +76,3 @@ class MockFinanceRepository implements FinanceRepository {
     _closings.clear();
   }
 }
-

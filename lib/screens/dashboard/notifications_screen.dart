@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../widgets/empty_state.dart';
-import '../../providers/inventory_provider.dart';
+import '../../viewmodels/inventory_view_model.dart';
 
 class NotificationsScreen extends StatefulWidget {
   final VoidCallback? onOpenDrawer;
@@ -14,7 +15,8 @@ class NotificationsScreen extends StatefulWidget {
   State<NotificationsScreen> createState() => _NotificationsScreenState();
 }
 
-class _NotificationsScreenState extends State<NotificationsScreen> with SingleTickerProviderStateMixin {
+class _NotificationsScreenState extends State<NotificationsScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
   @override
@@ -31,7 +33,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> with SingleTi
 
   @override
   Widget build(BuildContext context) {
-    final inventory = context.watch<InventoryProvider>();
+    final inventory = context.watch<InventoryViewModel>();
 
     final lowStock = inventory.lowStockMedicines;
     final nearExpiry = inventory.nearExpiryBatches;
@@ -54,7 +56,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> with SingleTi
           unselectedLabelColor: AppColors.textSecondary,
           indicatorColor: AppColors.primary,
           tabs: [
-            Tab(text: 'All (${lowStock.length + nearExpiry.length + expired.length})'),
+            Tab(
+              text:
+                  'All (${lowStock.length + nearExpiry.length + expired.length})',
+            ),
             Tab(text: 'Stock (${lowStock.length})'),
             Tab(text: 'Expiry (${nearExpiry.length + expired.length})'),
           ],
@@ -74,7 +79,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> with SingleTi
     );
   }
 
-  Widget _buildAllList(List lowStock, List nearExpiry, List expired, InventoryProvider inventory) {
+  Widget _buildAllList(
+    List lowStock,
+    List nearExpiry,
+    List expired,
+    InventoryViewModel inventory,
+  ) {
     if (lowStock.isEmpty && nearExpiry.isEmpty && expired.isEmpty) {
       return const EmptyState(
         icon: Icons.notifications_none,
@@ -88,12 +98,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> with SingleTi
       children: [
         if (expired.isNotEmpty) ...[
           _sectionHeader('Expired Stock Alerts (Immediate Action)'),
-          ...expired.map((b) => _buildExpiryTile(b, inventory, isExpired: true)),
+          ...expired.map(
+            (b) => _buildExpiryTile(b, inventory, isExpired: true),
+          ),
           const SizedBox(height: 12),
         ],
         if (nearExpiry.isNotEmpty) ...[
           _sectionHeader('Near Expiry Batches'),
-          ...nearExpiry.map((b) => _buildExpiryTile(b, inventory, isExpired: false)),
+          ...nearExpiry.map(
+            (b) => _buildExpiryTile(b, inventory, isExpired: false),
+          ),
           const SizedBox(height: 12),
         ],
         if (lowStock.isNotEmpty) ...[
@@ -109,12 +123,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> with SingleTi
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Text(
         title,
-        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textPrimary),
+        style: const TextStyle(
+          fontWeight: FontWeight.bold,
+          fontSize: 13,
+          color: AppColors.textPrimary,
+        ),
       ),
     );
   }
 
-  Widget _buildStockList(List lowStock, InventoryProvider inventory) {
+  Widget _buildStockList(List lowStock, InventoryViewModel inventory) {
     if (lowStock.isEmpty) {
       return const EmptyState(
         icon: Icons.check_circle_outline,
@@ -129,7 +147,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> with SingleTi
     );
   }
 
-  Widget _buildExpiryList(List nearExpiry, List expired, InventoryProvider inventory) {
+  Widget _buildExpiryList(
+    List nearExpiry,
+    List expired,
+    InventoryViewModel inventory,
+  ) {
     final combined = [...expired, ...nearExpiry];
     if (combined.isEmpty) {
       return const EmptyState(
@@ -149,21 +171,34 @@ class _NotificationsScreenState extends State<NotificationsScreen> with SingleTi
     );
   }
 
-  Widget _buildStockTile(dynamic med, InventoryProvider inventory) {
+  Widget _buildStockTile(dynamic med, InventoryViewModel inventory) {
     final stockText = inventory.getStockDisplayText(med);
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
-        leading: const Icon(Icons.warning_amber_rounded, color: AppColors.warning),
-        title: Text(med.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-        subtitle: Text('Current: $stockText • Min: ${med.minimumStockPacks} packs'),
+        leading: const Icon(
+          Icons.warning_amber_rounded,
+          color: AppColors.warning,
+        ),
+        title: Text(
+          med.name,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+        ),
+        subtitle: Text(
+          'Current: $stockText • Min: ${med.minimumStockPacks} packs',
+        ),
         trailing: const Icon(Icons.chevron_right, size: 18),
-        onTap: () => Navigator.pushNamed(context, '/medicine-detail', arguments: med.id),
+        onTap: () =>
+            Navigator.pushNamed(context, '/medicine-detail', arguments: med.id),
       ),
     );
   }
 
-  Widget _buildExpiryTile(dynamic batch, InventoryProvider inventory, {required bool isExpired}) {
+  Widget _buildExpiryTile(
+    dynamic batch,
+    InventoryViewModel inventory, {
+    required bool isExpired,
+  }) {
     final med = inventory.getMedicineById(batch.medicineId);
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
@@ -172,8 +207,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> with SingleTi
           isExpired ? Icons.cancel_outlined : Icons.schedule,
           color: isExpired ? AppColors.danger : AppColors.warning,
         ),
-        title: Text(med?.name ?? 'Medicine', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-        subtitle: Text('Batch: ${batch.batchNumber} • Expiry: ${AppFormatters.date(batch.expiryDate)}'),
+        title: Text(
+          med?.name ?? 'Medicine',
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+        ),
+        subtitle: Text(
+          'Batch: ${batch.batchNumber} • Expiry: ${AppFormatters.date(batch.expiryDate)}',
+        ),
         trailing: Text(
           isExpired ? 'EXPIRED' : 'Near Expiry',
           style: TextStyle(
@@ -182,9 +222,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> with SingleTi
             color: isExpired ? AppColors.danger : AppColors.warning,
           ),
         ),
-        onTap: () => Navigator.pushNamed(context, '/expiry', arguments: isExpired ? 1 : 0),
+        onTap: () => Navigator.pushNamed(
+          context,
+          '/expiry',
+          arguments: isExpired ? 1 : 0,
+        ),
       ),
     );
   }
 }
-

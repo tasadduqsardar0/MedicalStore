@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import '../models/settings_model.dart';
 
 abstract class SettingsRepository {
@@ -24,10 +25,18 @@ class MockSettingsRepository implements SettingsRepository {
   String generateRecoveryCode() {
     final random = Random();
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    final part1 = List.generate(4, (_) => chars[random.nextInt(chars.length)]).join();
-    final part2 = List.generate(4, (_) => chars[random.nextInt(chars.length)]).join();
-    final part3 = List.generate(4, (_) => chars[random.nextInt(chars.length)]).join();
+    final part1 = List.generate(
+      4,
+      (_) => chars[random.nextInt(chars.length)],
+    ).join();
+    final part2 = List.generate(
+      4,
+      (_) => chars[random.nextInt(chars.length)],
+    ).join();
+    final part3 = List.generate(
+      4,
+      (_) => chars[random.nextInt(chars.length)],
+    ).join();
     return '$part1-$part2-$part3';
   }
 }
-

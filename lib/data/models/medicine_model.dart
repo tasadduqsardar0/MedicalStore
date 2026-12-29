@@ -1,3 +1,5 @@
+import '../firebase/firestore_collections.dart';
+
 enum DosageForm {
   tablet('Tablet', 'Tablet'),
   capsule('Capsule', 'Capsule'),
@@ -93,5 +95,53 @@ class Medicine {
       isLooseEnabled: isLooseEnabled ?? this.isLooseEnabled,
     );
   }
-}
 
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'name': name,
+      'genericName': genericName,
+      'categoryId': categoryId,
+      'company': company,
+      'form': form.name,
+      'packType': packType.name,
+      'unitsPerPack': unitsPerPack,
+      'salePrice': salePrice,
+      'loosePrice': loosePrice,
+      'minimumStockPacks': minimumStockPacks,
+      'barcode': barcode,
+      'isControlled': isControlled,
+      'isLooseEnabled': isLooseEnabled,
+    };
+  }
+
+  factory Medicine.fromMap(Map<String, dynamic> map, {String? id}) {
+    final packType = FirestoreParsers.parseEnum(
+      PackType.values,
+      map['packType'],
+      PackType.strip,
+    );
+    return Medicine(
+      id: id ?? map['id']?.toString() ?? '',
+      name: map['name']?.toString() ?? '',
+      genericName: map['genericName']?.toString() ?? '',
+      categoryId: map['categoryId']?.toString() ?? '',
+      company: map['company']?.toString() ?? '',
+      form: FirestoreParsers.parseEnum(
+        DosageForm.values,
+        map['form'],
+        DosageForm.tablet,
+      ),
+      packType: packType,
+      unitsPerPack: FirestoreParsers.parseInt(map['unitsPerPack'], fallback: 1),
+      salePrice: FirestoreParsers.parseDouble(map['salePrice']),
+      loosePrice: FirestoreParsers.parseDouble(map['loosePrice']),
+      minimumStockPacks: FirestoreParsers.parseInt(map['minimumStockPacks']),
+      barcode: map['barcode']?.toString() ?? '',
+      isControlled: FirestoreParsers.parseBool(map['isControlled']),
+      isLooseEnabled: map['isLooseEnabled'] is bool
+          ? map['isLooseEnabled'] as bool
+          : packType.defaultLooseEnabled,
+    );
+  }
+}

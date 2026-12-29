@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../core/role_guard.dart';
 import '../../data/models/purchase_order_model.dart';
 import '../../widgets/app_text_field.dart';
-import '../../providers/supplier_provider.dart';
-import '../../providers/inventory_provider.dart';
+import '../../viewmodels/supplier_view_model.dart';
+import '../../viewmodels/inventory_view_model.dart';
 
 class NewPurchaseOrderScreen extends StatefulWidget {
   final String? preselectedSupplierId;
@@ -44,10 +45,12 @@ class _NewPurchaseOrderScreenState extends State<NewPurchaseOrderScreen> {
 
   void _addItem() {
     if (_selectedMedicineId == null) return;
-    final inventory = Provider.of<InventoryProvider>(context, listen: false);
+    final inventory = Provider.of<InventoryViewModel>(context, listen: false);
     final med = inventory.getMedicineById(_selectedMedicineId!);
     final packs = int.tryParse(_packsController.text.trim()) ?? 1;
-    final price = double.tryParse(_purchasePriceController.text.trim()) ?? (med?.salePrice ?? 50.0) * 0.8;
+    final price =
+        double.tryParse(_purchasePriceController.text.trim()) ??
+        (med?.salePrice ?? 50.0) * 0.8;
 
     setState(() {
       _items.add(
@@ -66,18 +69,27 @@ class _NewPurchaseOrderScreenState extends State<NewPurchaseOrderScreen> {
   void _submit() {
     if (_selectedSupplierId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select supplier'), backgroundColor: AppColors.danger),
+        const SnackBar(
+          content: Text('Please select supplier'),
+          backgroundColor: AppColors.danger,
+        ),
       );
       return;
     }
     if (_items.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please add at least one medicine item'), backgroundColor: AppColors.danger),
+        const SnackBar(
+          content: Text('Please add at least one medicine item'),
+          backgroundColor: AppColors.danger,
+        ),
       );
       return;
     }
 
-    final supplierProvider = Provider.of<SupplierProvider>(context, listen: false);
+    final supplierProvider = Provider.of<SupplierViewModel>(
+      context,
+      listen: false,
+    );
     final sup = supplierProvider.getSupplierById(_selectedSupplierId!);
 
     final totalAmount = _items.fold(0.0, (sum, i) => sum + i.lineTotal);
@@ -98,15 +110,18 @@ class _NewPurchaseOrderScreenState extends State<NewPurchaseOrderScreen> {
     supplierProvider.createPurchaseOrder(order);
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$poNumber created and sent to supplier'), backgroundColor: AppColors.success),
+      SnackBar(
+        content: Text('$poNumber created and sent to supplier'),
+        backgroundColor: AppColors.success,
+      ),
     );
     Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    final supplierProvider = context.watch<SupplierProvider>();
-    final inventory = context.watch<InventoryProvider>();
+    final supplierProvider = context.watch<SupplierViewModel>();
+    final inventory = context.watch<InventoryViewModel>();
     final suppliers = supplierProvider.allSuppliers;
     final medicines = inventory.allMedicines;
 
@@ -115,9 +130,7 @@ class _NewPurchaseOrderScreenState extends State<NewPurchaseOrderScreen> {
     return RoleGuard(
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(
-          title: const Text('Create Purchase Order'),
-        ),
+        appBar: AppBar(title: const Text('Create Purchase Order')),
         body: ListView(
           padding: const EdgeInsets.all(16.0),
           children: [
@@ -127,16 +140,26 @@ class _NewPurchaseOrderScreenState extends State<NewPurchaseOrderScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Supplier Details *', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                    const Text(
+                      'Supplier Details *',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     DropdownButtonFormField<String>(
                       key: ValueKey('sup_$_selectedSupplierId'),
                       initialValue: _selectedSupplierId,
                       hint: const Text('Select Supplier / Distributor'),
                       items: suppliers.map((s) {
-                        return DropdownMenuItem(value: s.id, child: Text(s.companyName));
+                        return DropdownMenuItem(
+                          value: s.id,
+                          child: Text(s.companyName),
+                        );
                       }).toList(),
-                      onChanged: (val) => setState(() => _selectedSupplierId = val),
+                      onChanged: (val) =>
+                          setState(() => _selectedSupplierId = val),
                     ),
                     const SizedBox(height: 12),
                     AppTextField(
@@ -157,21 +180,31 @@ class _NewPurchaseOrderScreenState extends State<NewPurchaseOrderScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Add Medicine Item', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                    const Text(
+                      'Add Medicine Item',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     DropdownButtonFormField<String>(
                       key: ValueKey('med_$_selectedMedicineId'),
                       initialValue: _selectedMedicineId,
                       hint: const Text('Choose medicine to order...'),
                       items: medicines.map((m) {
-                        return DropdownMenuItem(value: m.id, child: Text('${m.name} (${m.company})'));
+                        return DropdownMenuItem(
+                          value: m.id,
+                          child: Text('${m.name} (${m.company})'),
+                        );
                       }).toList(),
                       onChanged: (val) {
                         setState(() {
                           _selectedMedicineId = val;
                           final med = inventory.getMedicineById(val ?? '');
                           if (med != null) {
-                            _purchasePriceController.text = (med.salePrice * 0.8).toStringAsFixed(0);
+                            _purchasePriceController.text =
+                                (med.salePrice * 0.8).toStringAsFixed(0);
                           }
                         });
                       },
@@ -218,7 +251,13 @@ class _NewPurchaseOrderScreenState extends State<NewPurchaseOrderScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Order Items Summary', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                      const Text(
+                        'Order Items Summary',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       ...List.generate(_items.length, (idx) {
                         final item = _items[idx];
@@ -227,12 +266,24 @@ class _NewPurchaseOrderScreenState extends State<NewPurchaseOrderScreen> {
                           child: Row(
                             children: [
                               Expanded(
-                                child: Text('${item.packQuantity}x ${item.medicineName} @ ${AppFormatters.currency(item.purchasePricePerPack)}'),
+                                child: Text(
+                                  '${item.packQuantity}x ${item.medicineName} @ ${AppFormatters.currency(item.purchasePricePerPack)}',
+                                ),
                               ),
-                              Text(AppFormatters.currency(item.lineTotal), style: const TextStyle(fontWeight: FontWeight.bold)),
+                              Text(
+                                AppFormatters.currency(item.lineTotal),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                               IconButton(
-                                icon: const Icon(Icons.delete_outline, size: 18, color: AppColors.danger),
-                                onPressed: () => setState(() => _items.removeAt(idx)),
+                                icon: const Icon(
+                                  Icons.delete_outline,
+                                  size: 18,
+                                  color: AppColors.danger,
+                                ),
+                                onPressed: () =>
+                                    setState(() => _items.removeAt(idx)),
                               ),
                             ],
                           ),
@@ -242,10 +293,20 @@ class _NewPurchaseOrderScreenState extends State<NewPurchaseOrderScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Estimated Order Total:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                          const Text(
+                            'Estimated Order Total:',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
+                          ),
                           Text(
                             AppFormatters.currency(poTotal),
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.primaryDark),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              color: AppColors.primaryDark,
+                            ),
                           ),
                         ],
                       ),
@@ -265,4 +326,3 @@ class _NewPurchaseOrderScreenState extends State<NewPurchaseOrderScreen> {
     );
   }
 }
-

@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../../core/app_colors.dart';
 
 class NewRecoveryCodeScreen extends StatefulWidget {
   final String newRecoveryCode;
 
-  const NewRecoveryCodeScreen({
-    super.key,
-    required this.newRecoveryCode,
-  });
+  const NewRecoveryCodeScreen({super.key, required this.newRecoveryCode});
 
   @override
   State<NewRecoveryCodeScreen> createState() => _NewRecoveryCodeScreenState();
@@ -55,7 +53,11 @@ class _NewRecoveryCodeScreenState extends State<NewRecoveryCodeScreen> {
                 child: const Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.check_circle_outline, color: AppColors.success, size: 28),
+                    Icon(
+                      Icons.check_circle_outline,
+                      color: AppColors.success,
+                      size: 28,
+                    ),
                     SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -100,7 +102,10 @@ class _NewRecoveryCodeScreenState extends State<NewRecoveryCodeScreen> {
               const SizedBox(height: 12),
 
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(12),
@@ -123,7 +128,9 @@ class _NewRecoveryCodeScreenState extends State<NewRecoveryCodeScreen> {
                     IconButton(
                       icon: Icon(
                         _isCopied ? Icons.check_circle : Icons.copy,
-                        color: _isCopied ? AppColors.success : AppColors.primary,
+                        color: _isCopied
+                            ? AppColors.success
+                            : AppColors.primary,
                         size: 22,
                       ),
                       onPressed: _copyToClipboard,
@@ -179,4 +186,3 @@ class _NewRecoveryCodeScreenState extends State<NewRecoveryCodeScreen> {
     );
   }
 }
-

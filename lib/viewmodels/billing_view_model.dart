@@ -1,16 +1,17 @@
-import 'package:flutter/material.dart';
-import '../data/models/sale_model.dart';
+import '../core/stock_rules.dart';
 import '../data/models/medicine_model.dart';
 import '../data/models/prescription_model.dart';
+import '../data/models/sale_model.dart';
 import '../data/repositories/billing_repository.dart';
-import '../core/stock_rules.dart';
-import 'inventory_provider.dart';
-import 'prescription_provider.dart';
+import 'base_view_model.dart';
+import 'inventory_view_model.dart';
+import 'prescription_view_model.dart';
 
-class BillingProvider extends ChangeNotifier {
+/// ViewModel handling active POS cart, payment validation, FEFO checkout,
+/// held bills, sales history, and sales returns.
+class BillingViewModel extends BaseViewModel {
   final BillingRepository _billingRepository;
 
-  // Active Sale State
   final List<SaleItem> _cartItems = [];
   String _customerName = '';
   double _discount = 0.0;
@@ -18,58 +19,63 @@ class BillingProvider extends ChangeNotifier {
   PaymentMethod _selectedPaymentMethod = PaymentMethod.cash;
   SplitPaymentDetails _splitPaymentDetails = const SplitPaymentDetails();
 
-  BillingProvider({required BillingRepository billingRepository})
-      : _billingRepository = billingRepository;
+  BillingViewModel({required BillingRepository billingRepository})
+    : _billingRepository = billingRepository;
 
   List<SaleItem> get cartItems => List.unmodifiable(_cartItems);
   String get customerName => _customerName;
-  String get displayCustomerName =>
-      _customerName.trim().isNotEmpty ? _customerName.trim() : 'Walk-in Customer';
+  String get displayCustomerName => _customerName.trim().isNotEmpty
+      ? _customerName.trim()
+      : 'Walk-in Customer';
   double get discount => _discount;
   double get cashTendered => _cashTendered;
   PaymentMethod get selectedPaymentMethod => _selectedPaymentMethod;
   SplitPaymentDetails get splitPaymentDetails => _splitPaymentDetails;
 
-  double get subtotal => _cartItems.fold(0.0, (sum, item) => sum + item.lineTotal);
+  double get subtotal =>
+      _cartItems.fold(0.0, (sum, item) => sum + item.lineTotal);
   double get netTotal => (subtotal - _discount).clamp(0.0, double.infinity);
-  double get changeAmount => (_cashTendered - netTotal).clamp(0.0, double.infinity);
+  double get changeAmount =>
+      (_cashTendered - netTotal).clamp(0.0, double.infinity);
 
   void setCustomerName(String name) {
     _customerName = name;
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   void setDiscount(double discount) {
     _discount = discount.clamp(0.0, subtotal);
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   void setCashTendered(double amount) {
     _cashTendered = amount;
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   void setPaymentMethod(PaymentMethod method) {
     _selectedPaymentMethod = method;
-    notifyListeners();
+    clearError();
+    notifyListenersSafely();
   }
 
   void setSplitPaymentDetails(SplitPaymentDetails split) {
     _splitPaymentDetails = split;
-    notifyListeners();
+    notifyListenersSafely();
   }
 
-  /// Add or update item in cart
+  /// Add or increment item in cart with sellable stock guard.
   String? addItem({
     required Medicine medicine,
     required bool isLoose,
     required int quantity,
-    required InventoryProvider inventoryProvider,
+    required InventoryViewModel inventoryViewModel,
   }) {
-    final requestedSmallestUnits = isLoose ? quantity : (quantity * medicine.unitsPerPack);
-    final availableUnits = inventoryProvider.getSellableUnits(medicine.id);
+    final requestedSmallestUnits = isLoose
+        ? quantity
+        : (quantity * medicine.unitsPerPack);
+    final availableUnits = inventoryViewModel.getSellableUnits(medicine.id);
 
-    // Calculate existing quantity already in cart for this medicine
     final existingUnitsInCart = _cartItems
         .where((item) => item.medicineId == medicine.id)
         .fold(0, (sum, item) => sum + item.totalSmallestUnits);
@@ -81,7 +87,6 @@ class BillingProvider extends ChangeNotifier {
     final unitPrice = isLoose ? medicine.loosePrice : medicine.salePrice;
     final lineTotal = unitPrice * quantity;
 
-    // Check if matching item exists in cart
     final existingIdx = _cartItems.indexWhere(
       (item) => item.medicineId == medicine.id && item.isLoose == isLoose,
     );
@@ -114,11 +119,15 @@ class BillingProvider extends ChangeNotifier {
       );
     }
 
-    notifyListeners();
+    notifyListenersSafely();
     return null;
   }
 
-  void updateItemQuantity(int index, int newQuantity, InventoryProvider inventory) {
+  void updateItemQuantity(
+    int index,
+    int newQuantity,
+    InventoryViewModel inventoryViewModel,
+  ) {
     if (index >= 0 && index < _cartItems.length) {
       if (newQuantity <= 0) {
         _cartItems.removeAt(index);
@@ -136,14 +145,14 @@ class BillingProvider extends ChangeNotifier {
           lineTotal: lineTotal,
         );
       }
-      notifyListeners();
+      notifyListenersSafely();
     }
   }
 
   void removeItem(int index) {
     if (index >= 0 && index < _cartItems.length) {
       _cartItems.removeAt(index);
-      notifyListeners();
+      notifyListenersSafely();
     }
   }
 
@@ -154,26 +163,64 @@ class BillingProvider extends ChangeNotifier {
     _cashTendered = 0.0;
     _selectedPaymentMethod = PaymentMethod.cash;
     _splitPaymentDetails = const SplitPaymentDetails();
-    notifyListeners();
+    clearError();
+    notifyListenersSafely();
   }
 
-  /// Complete and Finalize Sale
+  /// Validates split/cash payment rules inside ViewModel and completes checkout.
+  Sale? validateAndCompletePayment({
+    required PaymentMethod method,
+    required double splitCash,
+    required double splitCard,
+    required String staffId,
+    required String staffName,
+    required InventoryViewModel inventoryViewModel,
+    required PrescriptionViewModel prescriptionViewModel,
+  }) {
+    if (_cartItems.isEmpty) {
+      setError('Cannot finalize an empty bill.');
+      return null;
+    }
+
+    setPaymentMethod(method);
+
+    if (method == PaymentMethod.split) {
+      if ((splitCash + splitCard) < netTotal) {
+        setError(
+          'Cash and Card amounts must sum to at least the net total.',
+        );
+        return null;
+      }
+      setSplitPaymentDetails(
+        SplitPaymentDetails(cashAmount: splitCash, cardAmount: splitCard),
+      );
+    }
+
+    return finalizeSale(
+      staffId: staffId,
+      staffName: staffName,
+      inventoryViewModel: inventoryViewModel,
+      prescriptionViewModel: prescriptionViewModel,
+    );
+  }
+
+  /// Complete and finalize sale with FEFO deduction & controlled-drug logging.
   Sale? finalizeSale({
     required String staffId,
     required String staffName,
-    required InventoryProvider inventoryProvider,
-    required PrescriptionProvider prescriptionProvider,
+    required InventoryViewModel inventoryViewModel,
+    required PrescriptionViewModel prescriptionViewModel,
   }) {
     if (_cartItems.isEmpty) return null;
 
-    final invoiceNumber = 'INV-${1000 + _billingRepository.getNextInvoiceSequence()}';
+    final invoiceNumber =
+        'INV-${1000 + _billingRepository.getNextInvoiceSequence()}';
     double estimatedCost = 0.0;
 
-    // Deduct stock using FEFO from Inventory
     final finalItems = <SaleItem>[];
 
     for (final item in _cartItems) {
-      final batches = inventoryProvider.getBatchesForMedicine(item.medicineId);
+      final batches = inventoryViewModel.getBatchesForMedicine(item.medicineId);
       final allocation = StockRules.allocateFEFO(
         batches: batches,
         requestedUnits: item.totalSmallestUnits,
@@ -182,11 +229,11 @@ class BillingProvider extends ChangeNotifier {
       final batchAllocMap = <String, int>{};
       for (final entry in allocation.entries) {
         batchAllocMap[entry.key.id] = entry.value;
-        // Deduct from batch
         final newBatchQty = entry.key.quantityUnits - entry.value;
-        inventoryProvider.updateBatch(entry.key.copyWith(quantityUnits: newBatchQty));
+        inventoryViewModel.updateBatch(
+          entry.key.copyWith(quantityUnits: newBatchQty),
+        );
 
-        // Estimate cost based on batch purchase price
         final packFraction = entry.value / item.unitsPerPack;
         estimatedCost += packFraction * entry.key.purchasePrice;
       }
@@ -205,20 +252,21 @@ class BillingProvider extends ChangeNotifier {
         ),
       );
 
-      // Check if controlled drug -> Record in Controlled Drug Register
-      final med = inventoryProvider.getMedicineById(item.medicineId);
+      final med = inventoryViewModel.getMedicineById(item.medicineId);
       if (med != null && med.isControlled) {
-        prescriptionProvider.addControlledEntry(
+        prescriptionViewModel.addControlledEntry(
           ControlledDrugEntry(
             id: 'ctrl-${DateTime.now().millisecondsSinceEpoch}',
             date: DateTime.now(),
             medicineId: med.id,
             medicineName: med.name,
-            patientName: _customerName.trim().isNotEmpty ? _customerName.trim() : 'Walk-in Patient',
+            patientName: _customerName.trim().isNotEmpty
+                ? _customerName.trim()
+                : 'Walk-in Patient',
             doctorName: 'Prescription Doctor',
             prescriptionNumber: invoiceNumber,
             quantityDispensed: item.totalSmallestUnits,
-            remainingStockUnits: inventoryProvider.getSellableUnits(med.id),
+            remainingStockUnits: inventoryViewModel.getSellableUnits(med.id),
             pharmacistName: staffName,
           ),
         );
@@ -235,7 +283,9 @@ class BillingProvider extends ChangeNotifier {
       discount: _discount,
       netTotal: netTotal,
       paymentMethod: _selectedPaymentMethod,
-      splitPayment: _selectedPaymentMethod == PaymentMethod.split ? _splitPaymentDetails : null,
+      splitPayment: _selectedPaymentMethod == PaymentMethod.split
+          ? _splitPaymentDetails
+          : null,
       cashTendered: _cashTendered,
       changeAmount: changeAmount,
       staffId: staffId,
@@ -267,15 +317,17 @@ class BillingProvider extends ChangeNotifier {
   void restoreHeldBill(HeldBill bill) {
     _cartItems.clear();
     _cartItems.addAll(bill.items);
-    _customerName = bill.customerName == 'Walk-in Customer' ? '' : bill.customerName;
+    _customerName = bill.customerName == 'Walk-in Customer'
+        ? ''
+        : bill.customerName;
     _discount = bill.discount;
     _billingRepository.removeHeldBill(bill.id);
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   void removeHeldBill(String id) {
     _billingRepository.removeHeldBill(id);
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   // --- Sales History & Returns ---
@@ -283,7 +335,8 @@ class BillingProvider extends ChangeNotifier {
 
   Sale? getSaleById(String id) => _billingRepository.getSaleById(id);
 
-  Sale? getSaleByInvoiceNumber(String inv) => _billingRepository.getSaleByInvoiceNumber(inv);
+  Sale? getSaleByInvoiceNumber(String inv) =>
+      _billingRepository.getSaleByInvoiceNumber(inv);
 
   List<SaleReturn> get returns => _billingRepository.getReturns();
 
@@ -294,9 +347,10 @@ class BillingProvider extends ChangeNotifier {
     required double totalRefund,
     required String reason,
     required String refundMethod,
-    required InventoryProvider inventoryProvider,
+    required InventoryViewModel inventoryViewModel,
   }) {
-    final retNumber = 'RET-${3000 + _billingRepository.getNextReturnSequence()}';
+    final retNumber =
+        'RET-${3000 + _billingRepository.getNextReturnSequence()}';
     final saleReturn = SaleReturn(
       id: 'ret-${DateTime.now().millisecondsSinceEpoch}',
       returnNumber: retNumber,
@@ -310,23 +364,28 @@ class BillingProvider extends ChangeNotifier {
     );
     _billingRepository.addReturn(saleReturn);
 
-    // Restock returned items to the latest batch
     for (final rItem in items) {
-      final batches = inventoryProvider.getBatchesForMedicine(rItem.medicineId);
+      final batches = inventoryViewModel.getBatchesForMedicine(
+        rItem.medicineId,
+      );
       if (batches.isNotEmpty) {
         final batch = batches.first;
-        final med = inventoryProvider.getMedicineById(rItem.medicineId);
-        final units = rItem.isLoose ? rItem.returnQuantity : (rItem.returnQuantity * (med?.unitsPerPack ?? 1));
-        inventoryProvider.updateBatch(batch.copyWith(quantityUnits: batch.quantityUnits + units));
+        final med = inventoryViewModel.getMedicineById(rItem.medicineId);
+        final units = rItem.isLoose
+            ? rItem.returnQuantity
+            : (rItem.returnQuantity * (med?.unitsPerPack ?? 1));
+        inventoryViewModel.updateBatch(
+          batch.copyWith(quantityUnits: batch.quantityUnits + units),
+        );
       }
     }
 
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   void loadDemoData() {
     _billingRepository.loadDemoData();
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   void clearData() {
@@ -334,4 +393,3 @@ class BillingProvider extends ChangeNotifier {
     clearCart();
   }
 }
-

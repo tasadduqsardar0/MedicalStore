@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../data/models/sale_model.dart';
-import '../../providers/billing_provider.dart';
+import '../../viewmodels/billing_view_model.dart';
 
 class SalesReturnScreen extends StatefulWidget {
   final Sale? preloadedSale;
@@ -53,13 +54,16 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
 
   void _searchInvoice(String query) {
     if (query.trim().isEmpty) return;
-    final billing = Provider.of<BillingProvider>(context, listen: false);
+    final billing = Provider.of<BillingViewModel>(context, listen: false);
     final sale = billing.getSaleByInvoiceNumber(query.trim());
     if (sale != null) {
       _selectSale(sale);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Invoice number not found'), backgroundColor: AppColors.danger),
+        const SnackBar(
+          content: Text('Invoice number not found'),
+          backgroundColor: AppColors.danger,
+        ),
       );
     }
   }
@@ -77,9 +81,7 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Sales Return'),
-      ),
+      appBar: AppBar(title: const Text('Sales Return')),
       body: ListView(
         padding: const EdgeInsets.all(16.0),
         children: [
@@ -90,7 +92,10 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Invoice Lookup', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  const Text(
+                    'Invoice Lookup',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                  ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -99,7 +104,10 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
                           controller: _searchController,
                           decoration: const InputDecoration(
                             hintText: 'Enter Invoice No. (e.g. INV-1001)',
-                            contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
                           ),
                           onSubmitted: _searchInvoice,
                         ),
@@ -128,18 +136,35 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(_activeSale!.invoiceNumber, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                        Text(AppFormatters.date(_activeSale!.date), style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        Text(
+                          _activeSale!.invoiceNumber,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                        Text(
+                          AppFormatters.date(_activeSale!.date),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 4),
                     Text('Customer: ${_activeSale!.customerName}'),
-                    Text('Total Billed: ${AppFormatters.currency(_activeSale!.netTotal)} (${_activeSale!.paymentMethod.label})'),
+                    Text(
+                      'Total Billed: ${AppFormatters.currency(_activeSale!.netTotal)} (${_activeSale!.paymentMethod.label})',
+                    ),
                     const Divider(height: 20),
 
                     const Text(
                       'Select Items and Quantity to Return:',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
                     ),
                     const SizedBox(height: 8),
 
@@ -150,7 +175,9 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
                       return Container(
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         decoration: const BoxDecoration(
-                          border: Border(bottom: BorderSide(color: AppColors.border)),
+                          border: Border(
+                            bottom: BorderSide(color: AppColors.border),
+                          ),
                         ),
                         child: Row(
                           children: [
@@ -158,10 +185,19 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(item.medicineName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                  Text(
+                                    item.medicineName,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                    ),
+                                  ),
                                   Text(
                                     'Sold: ${item.quantity} ${item.isLoose ? "loose" : "pack"} @ ${AppFormatters.currency(item.unitPrice)}',
-                                    style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: AppColors.textSecondary,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -169,16 +205,34 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
                             Row(
                               children: [
                                 IconButton(
-                                  icon: const Icon(Icons.remove_circle_outline, size: 20),
+                                  icon: const Icon(
+                                    Icons.remove_circle_outline,
+                                    size: 20,
+                                  ),
                                   onPressed: currentReturnQty > 0
-                                      ? () => setState(() => _returnQuantities[idx] = currentReturnQty - 1)
+                                      ? () => setState(
+                                          () => _returnQuantities[idx] =
+                                              currentReturnQty - 1,
+                                        )
                                       : null,
                                 ),
-                                Text('$currentReturnQty', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                                Text(
+                                  '$currentReturnQty',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                  ),
+                                ),
                                 IconButton(
-                                  icon: const Icon(Icons.add_circle_outline, size: 20),
+                                  icon: const Icon(
+                                    Icons.add_circle_outline,
+                                    size: 20,
+                                  ),
                                   onPressed: currentReturnQty < item.quantity
-                                      ? () => setState(() => _returnQuantities[idx] = currentReturnQty + 1)
+                                      ? () => setState(
+                                          () => _returnQuantities[idx] =
+                                              currentReturnQty + 1,
+                                        )
                                       : null,
                                 ),
                               ],
@@ -190,12 +244,22 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
                     const SizedBox(height: 16),
 
                     // Return Reason Dropdown
-                    const Text('Reason for Return *', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                    const Text(
+                      'Reason for Return *',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                      ),
+                    ),
                     const SizedBox(height: 6),
                     DropdownButtonFormField<String>(
                       key: ValueKey(_returnReason),
                       initialValue: _returnReason,
-                      items: _reasons.map((r) => DropdownMenuItem(value: r, child: Text(r))).toList(),
+                      items: _reasons
+                          .map(
+                            (r) => DropdownMenuItem(value: r, child: Text(r)),
+                          )
+                          .toList(),
                       onChanged: (val) {
                         if (val != null) setState(() => _returnReason = val);
                       },
@@ -205,10 +269,20 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Calculated Refund:', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                        const Text(
+                          'Calculated Refund:',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         Text(
                           AppFormatters.currency(totalRefundAmount),
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.danger),
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.danger,
+                          ),
                         ),
                       ],
                     ),
@@ -263,4 +337,3 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
     );
   }
 }
-

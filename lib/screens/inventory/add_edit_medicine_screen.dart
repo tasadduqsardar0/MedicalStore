@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/validators.dart';
 import '../../core/stock_rules.dart';
 import '../../widgets/app_text_field.dart';
 import '../../data/models/medicine_model.dart';
-import '../../providers/inventory_provider.dart';
+import '../../viewmodels/inventory_view_model.dart';
 
 class AddEditMedicineScreen extends StatefulWidget {
   final String? medicineId; // null = Add, non-null = Edit
@@ -44,7 +45,7 @@ class _AddEditMedicineScreenState extends State<AddEditMedicineScreen> {
   }
 
   void _loadMedicineData() {
-    final inventory = Provider.of<InventoryProvider>(context, listen: false);
+    final inventory = Provider.of<InventoryViewModel>(context, listen: false);
 
     if (widget.medicineId != null) {
       final med = inventory.getMedicineById(widget.medicineId!);
@@ -96,7 +97,9 @@ class _AddEditMedicineScreenState extends State<AddEditMedicineScreen> {
       _selectedPackType = type;
       // Loose switch is ON by default for Strip, OFF for Bottle!
       _isLooseEnabled = type.defaultLooseEnabled;
-      if (type == PackType.bottle || type == PackType.tube || type == PackType.vial) {
+      if (type == PackType.bottle ||
+          type == PackType.tube ||
+          type == PackType.vial) {
         if (_unitsPerPackController.text == '10') {
           _unitsPerPackController.text = '1';
         }
@@ -116,14 +119,18 @@ class _AddEditMedicineScreenState extends State<AddEditMedicineScreen> {
       return;
     }
 
-    final inventory = Provider.of<InventoryProvider>(context, listen: false);
+    final inventory = Provider.of<InventoryViewModel>(context, listen: false);
     final isEditing = widget.medicineId != null;
 
     final salePrice = double.tryParse(_salePriceController.text.trim()) ?? 0.0;
-    final loosePrice = double.tryParse(_loosePriceController.text.trim()) ?? (salePrice / (int.tryParse(_unitsPerPackController.text) ?? 1));
+    final loosePrice =
+        double.tryParse(_loosePriceController.text.trim()) ??
+        (salePrice / (int.tryParse(_unitsPerPackController.text) ?? 1));
 
     final medicine = Medicine(
-      id: isEditing ? widget.medicineId! : 'med-${DateTime.now().millisecondsSinceEpoch}',
+      id: isEditing
+          ? widget.medicineId!
+          : 'med-${DateTime.now().millisecondsSinceEpoch}',
       name: _nameController.text.trim(),
       genericName: _genericController.text.trim(),
       categoryId: _selectedCategoryId!,
@@ -142,12 +149,18 @@ class _AddEditMedicineScreenState extends State<AddEditMedicineScreen> {
     if (isEditing) {
       inventory.updateMedicine(medicine);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Medicine updated successfully'), backgroundColor: AppColors.success),
+        const SnackBar(
+          content: Text('Medicine updated successfully'),
+          backgroundColor: AppColors.success,
+        ),
       );
     } else {
       inventory.addMedicine(medicine);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Medicine added successfully'), backgroundColor: AppColors.success),
+        const SnackBar(
+          content: Text('Medicine added successfully'),
+          backgroundColor: AppColors.success,
+        ),
       );
     }
 
@@ -156,7 +169,7 @@ class _AddEditMedicineScreenState extends State<AddEditMedicineScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final inventory = context.watch<InventoryProvider>();
+    final inventory = context.watch<InventoryViewModel>();
     final categories = inventory.categories;
     final isEditing = widget.medicineId != null;
 
@@ -175,18 +188,28 @@ class _AddEditMedicineScreenState extends State<AddEditMedicineScreen> {
               children: [
                 // Controlled Drug Toggle
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
-                    color: _isControlled ? AppColors.controlledLight : AppColors.surface,
+                    color: _isControlled
+                        ? AppColors.controlledLight
+                        : AppColors.surface,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: _isControlled ? AppColors.controlled : AppColors.border,
+                      color: _isControlled
+                          ? AppColors.controlled
+                          : AppColors.border,
                     ),
                   ),
                   child: SwitchListTile(
                     title: const Text(
                       'Controlled Drug (Schedule / Narcotic)',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     subtitle: const Text(
                       'Requires prescription and auto-logs into Controlled Drug Register upon sale.',
@@ -205,7 +228,8 @@ class _AddEditMedicineScreenState extends State<AddEditMedicineScreen> {
                   controller: _nameController,
                   label: 'Medicine Brand Name *',
                   hint: 'e.g. Panadol 500mg',
-                  validator: (v) => AppValidators.requiredField(v, 'Enter brand name'),
+                  validator: (v) =>
+                      AppValidators.requiredField(v, 'Enter brand name'),
                 ),
                 const SizedBox(height: 14),
 
@@ -213,7 +237,10 @@ class _AddEditMedicineScreenState extends State<AddEditMedicineScreen> {
                   controller: _genericController,
                   label: 'Generic / Formula Name *',
                   hint: 'e.g. Paracetamol',
-                  validator: (v) => AppValidators.requiredField(v, 'Enter generic formula name'),
+                  validator: (v) => AppValidators.requiredField(
+                    v,
+                    'Enter generic formula name',
+                  ),
                 ),
                 const SizedBox(height: 14),
 
@@ -223,7 +250,11 @@ class _AddEditMedicineScreenState extends State<AddEditMedicineScreen> {
                   children: [
                     const Text(
                       'Category *',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     DropdownButtonFormField<String>(
@@ -231,9 +262,13 @@ class _AddEditMedicineScreenState extends State<AddEditMedicineScreen> {
                       initialValue: _selectedCategoryId,
                       hint: const Text('Select Category'),
                       items: categories.map((cat) {
-                        return DropdownMenuItem(value: cat.id, child: Text(cat.name));
+                        return DropdownMenuItem(
+                          value: cat.id,
+                          child: Text(cat.name),
+                        );
                       }).toList(),
-                      onChanged: (val) => setState(() => _selectedCategoryId = val),
+                      onChanged: (val) =>
+                          setState(() => _selectedCategoryId = val),
                       validator: (v) => v == null ? 'Select category' : null,
                     ),
                   ],
@@ -244,7 +279,8 @@ class _AddEditMedicineScreenState extends State<AddEditMedicineScreen> {
                   controller: _companyController,
                   label: 'Manufacturer / Pharmaceutical Company *',
                   hint: 'e.g. GSK Pakistan, Abbott',
-                  validator: (v) => AppValidators.requiredField(v, 'Enter company name'),
+                  validator: (v) =>
+                      AppValidators.requiredField(v, 'Enter company name'),
                 ),
                 const SizedBox(height: 14),
 
@@ -257,17 +293,25 @@ class _AddEditMedicineScreenState extends State<AddEditMedicineScreen> {
                         children: [
                           const Text(
                             'Dosage Form *',
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
                           const SizedBox(height: 6),
                           DropdownButtonFormField<DosageForm>(
                             key: ValueKey('form_$_selectedForm'),
                             initialValue: _selectedForm,
                             items: DosageForm.values.map((f) {
-                              return DropdownMenuItem(value: f, child: Text(f.label));
+                              return DropdownMenuItem(
+                                value: f,
+                                child: Text(f.label),
+                              );
                             }).toList(),
                             onChanged: (val) {
-                              if (val != null) setState(() => _selectedForm = val);
+                              if (val != null)
+                                setState(() => _selectedForm = val);
                             },
                           ),
                         ],
@@ -280,14 +324,21 @@ class _AddEditMedicineScreenState extends State<AddEditMedicineScreen> {
                         children: [
                           const Text(
                             'Pack Type *',
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
                           const SizedBox(height: 6),
                           DropdownButtonFormField<PackType>(
                             key: ValueKey('pack_$_selectedPackType'),
                             initialValue: _selectedPackType,
                             items: PackType.values.map((p) {
-                              return DropdownMenuItem(value: p, child: Text(p.label));
+                              return DropdownMenuItem(
+                                value: p,
+                                child: Text(p.label),
+                              );
                             }).toList(),
                             onChanged: (val) {
                               if (val != null) _onPackTypeChanged(val);
@@ -316,15 +367,26 @@ class _AddEditMedicineScreenState extends State<AddEditMedicineScreen> {
 
                 // Loose switch
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: AppColors.border),
                   ),
                   child: SwitchListTile(
-                    title: const Text('Allow Selling Loose Units', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                    subtitle: Text('Customer can buy individual ${_selectedForm.defaultUnitName.toLowerCase()}s'),
+                    title: const Text(
+                      'Allow Selling Loose Units',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Customer can buy individual ${_selectedForm.defaultUnitName.toLowerCase()}s',
+                    ),
                     value: _isLooseEnabled,
                     activeThumbColor: AppColors.primary,
                     contentPadding: EdgeInsets.zero,
@@ -352,7 +414,9 @@ class _AddEditMedicineScreenState extends State<AddEditMedicineScreen> {
                         label: 'Loose Price (Rs)',
                         hint: '4',
                         keyboardType: TextInputType.number,
-                        validator: _isLooseEnabled ? AppValidators.positiveNumber : null,
+                        validator: _isLooseEnabled
+                            ? AppValidators.positiveNumber
+                            : null,
                       ),
                     ),
                   ],
@@ -386,7 +450,9 @@ class _AddEditMedicineScreenState extends State<AddEditMedicineScreen> {
 
                 ElevatedButton(
                   onPressed: _submit,
-                  child: Text(isEditing ? 'Save Medicine Changes' : 'Create Medicine'),
+                  child: Text(
+                    isEditing ? 'Save Medicine Changes' : 'Create Medicine',
+                  ),
                 ),
               ],
             ),
@@ -396,4 +462,3 @@ class _AddEditMedicineScreenState extends State<AddEditMedicineScreen> {
     );
   }
 }
-

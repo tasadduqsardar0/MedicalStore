@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../../core/app_colors.dart';
 
 class RecoveryCodeScreen extends StatefulWidget {
@@ -57,7 +58,11 @@ class _RecoveryCodeScreenState extends State<RecoveryCodeScreen> {
                 child: const Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 28),
+                    Icon(
+                      Icons.warning_amber_rounded,
+                      color: AppColors.warning,
+                      size: 28,
+                    ),
                     SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -103,7 +108,10 @@ class _RecoveryCodeScreenState extends State<RecoveryCodeScreen> {
               const SizedBox(height: 12),
 
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(12),
@@ -126,7 +134,9 @@ class _RecoveryCodeScreenState extends State<RecoveryCodeScreen> {
                     IconButton(
                       icon: Icon(
                         _isCopied ? Icons.check_circle : Icons.copy,
-                        color: _isCopied ? AppColors.success : AppColors.primary,
+                        color: _isCopied
+                            ? AppColors.success
+                            : AppColors.primary,
                         size: 22,
                       ),
                       onPressed: _copyToClipboard,
@@ -175,7 +185,11 @@ class _RecoveryCodeScreenState extends State<RecoveryCodeScreen> {
                         );
                       }
                     : null,
-                child: Text(widget.isFirstRun ? 'Enter Tariq Medical Store' : 'Return to App'),
+                child: Text(
+                  widget.isFirstRun
+                      ? 'Enter Tariq Medical Store'
+                      : 'Return to App',
+                ),
               ),
             ],
           ),
@@ -184,4 +198,3 @@ class _RecoveryCodeScreenState extends State<RecoveryCodeScreen> {
     );
   }
 }
-

@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/validators.dart';
 import '../../core/role_guard.dart';
 import '../../widgets/app_text_field.dart';
-import '../../providers/settings_provider.dart';
-import '../../providers/inventory_provider.dart';
+import '../../viewmodels/settings_view_model.dart';
+import '../../viewmodels/inventory_view_model.dart';
 
 class StoreProfileSettingsScreen extends StatefulWidget {
   const StoreProfileSettingsScreen({super.key});
 
   @override
-  State<StoreProfileSettingsScreen> createState() => _StoreProfileSettingsScreenState();
+  State<StoreProfileSettingsScreen> createState() =>
+      _StoreProfileSettingsScreenState();
 }
 
-class _StoreProfileSettingsScreenState extends State<StoreProfileSettingsScreen> {
+class _StoreProfileSettingsScreenState
+    extends State<StoreProfileSettingsScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _addressController = TextEditingController();
@@ -26,7 +29,10 @@ class _StoreProfileSettingsScreenState extends State<StoreProfileSettingsScreen>
   @override
   void initState() {
     super.initState();
-    final settings = Provider.of<SettingsProvider>(context, listen: false).settings;
+    final settings = Provider.of<SettingsViewModel>(
+      context,
+      listen: false,
+    ).settings;
     _nameController.text = settings.storeName;
     _addressController.text = settings.address;
     _phoneController.text = settings.phone;
@@ -48,11 +54,15 @@ class _StoreProfileSettingsScreenState extends State<StoreProfileSettingsScreen>
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    final settingsProvider = Provider.of<SettingsProvider>(context, listen: false);
-    final inventory = Provider.of<InventoryProvider>(context, listen: false);
+    final settingsProvider = Provider.of<SettingsViewModel>(
+      context,
+      listen: false,
+    );
+    final inventory = Provider.of<InventoryViewModel>(context, listen: false);
 
     final nearDays = int.tryParse(_nearExpiryDaysController.text.trim()) ?? 30;
-    final autoMinutes = int.tryParse(_autoLogoutMinutesController.text.trim()) ?? 10;
+    final autoMinutes =
+        int.tryParse(_autoLogoutMinutesController.text.trim()) ?? 10;
 
     settingsProvider.updateSettings(
       settingsProvider.settings.copyWith(
@@ -68,7 +78,10 @@ class _StoreProfileSettingsScreenState extends State<StoreProfileSettingsScreen>
     inventory.updateNearExpiryDays(nearDays);
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Store settings updated successfully'), backgroundColor: AppColors.success),
+      const SnackBar(
+        content: Text('Store settings updated successfully'),
+        backgroundColor: AppColors.success,
+      ),
     );
   }
 
@@ -77,9 +90,7 @@ class _StoreProfileSettingsScreenState extends State<StoreProfileSettingsScreen>
     return RoleGuard(
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(
-          title: const Text('Store Profile & System Settings'),
-        ),
+        appBar: AppBar(title: const Text('Store Profile & System Settings')),
         body: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(16.0),
@@ -88,14 +99,18 @@ class _StoreProfileSettingsScreenState extends State<StoreProfileSettingsScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('Store Identification', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  const Text(
+                    'Store Identification',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                  ),
                   const SizedBox(height: 8),
 
                   AppTextField(
                     controller: _nameController,
                     label: 'Store Name *',
                     hint: 'Tariq Medical Store',
-                    validator: (v) => AppValidators.requiredField(v, 'Enter store name'),
+                    validator: (v) =>
+                        AppValidators.requiredField(v, 'Enter store name'),
                   ),
                   const SizedBox(height: 14),
 
@@ -103,7 +118,8 @@ class _StoreProfileSettingsScreenState extends State<StoreProfileSettingsScreen>
                     controller: _addressController,
                     label: 'Store Location / Address *',
                     hint: 'Main Bazaar, Hujra Shah Muqeem',
-                    validator: (v) => AppValidators.requiredField(v, 'Enter address'),
+                    validator: (v) =>
+                        AppValidators.requiredField(v, 'Enter address'),
                   ),
                   const SizedBox(height: 14),
 
@@ -111,22 +127,30 @@ class _StoreProfileSettingsScreenState extends State<StoreProfileSettingsScreen>
                     controller: _phoneController,
                     label: 'Store Contact Phone *',
                     hint: '0300-1234567',
-                    validator: (v) => AppValidators.requiredField(v, 'Enter phone'),
+                    validator: (v) =>
+                        AppValidators.requiredField(v, 'Enter phone'),
                   ),
                   const SizedBox(height: 20),
 
-                  const Text('Receipt Thermal Configuration', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  const Text(
+                    'Receipt Thermal Configuration',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                  ),
                   const SizedBox(height: 8),
 
                   AppTextField(
                     controller: _receiptFooterController,
                     label: '80mm Receipt Footer Message',
-                    hint: 'Get well soon! Check medicine expiry before leaving.',
+                    hint:
+                        'Get well soon! Check medicine expiry before leaving.',
                     maxLines: 2,
                   ),
                   const SizedBox(height: 20),
 
-                  const Text('Inventory & Security Parameters', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  const Text(
+                    'Inventory & Security Parameters',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                  ),
                   const SizedBox(height: 8),
 
                   AppTextField(
@@ -158,15 +182,30 @@ class _StoreProfileSettingsScreenState extends State<StoreProfileSettingsScreen>
                   const SizedBox(height: 12),
                   const Text(
                     'Administration & Data Tools',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.textPrimary),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                   const SizedBox(height: 10),
                   Card(
                     margin: const EdgeInsets.only(bottom: 8),
                     child: ListTile(
-                      leading: const Icon(Icons.group_outlined, color: AppColors.primaryDark),
-                      title: const Text('Staff & Users Management', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                      subtitle: const Text('Add, edit, or deactivate counter staff accounts'),
+                      leading: const Icon(
+                        Icons.group_outlined,
+                        color: AppColors.primaryDark,
+                      ),
+                      title: const Text(
+                        'Staff & Users Management',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                      subtitle: const Text(
+                        'Add, edit, or deactivate counter staff accounts',
+                      ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => Navigator.pushNamed(context, '/staff-list'),
                     ),
@@ -174,21 +213,45 @@ class _StoreProfileSettingsScreenState extends State<StoreProfileSettingsScreen>
                   Card(
                     margin: const EdgeInsets.only(bottom: 8),
                     child: ListTile(
-                      leading: const Icon(Icons.backup_outlined, color: AppColors.primary),
-                      title: const Text('Backup & Restore', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                      subtitle: const Text('Create local backups or restore store data'),
+                      leading: const Icon(
+                        Icons.backup_outlined,
+                        color: AppColors.primary,
+                      ),
+                      title: const Text(
+                        'Backup & Restore',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                      subtitle: const Text(
+                        'Create local backups or restore store data',
+                      ),
                       trailing: const Icon(Icons.chevron_right),
-                      onTap: () => Navigator.pushNamed(context, '/backup-restore'),
+                      onTap: () =>
+                          Navigator.pushNamed(context, '/backup-restore'),
                     ),
                   ),
                   Card(
                     margin: const EdgeInsets.only(bottom: 8),
                     child: ListTile(
-                      leading: const Icon(Icons.history, color: AppColors.textPrimary),
-                      title: const Text('Activity & Security Log', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                      subtitle: const Text('View audit trail of logins, sales and adjustments'),
+                      leading: const Icon(
+                        Icons.history,
+                        color: AppColors.textPrimary,
+                      ),
+                      title: const Text(
+                        'Activity & Security Log',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                      subtitle: const Text(
+                        'View audit trail of logins, sales and adjustments',
+                      ),
                       trailing: const Icon(Icons.chevron_right),
-                      onTap: () => Navigator.pushNamed(context, '/activity-log'),
+                      onTap: () =>
+                          Navigator.pushNamed(context, '/activity-log'),
                     ),
                   ),
                 ],
@@ -200,4 +263,3 @@ class _StoreProfileSettingsScreenState extends State<StoreProfileSettingsScreen>
     );
   }
 }
-

@@ -1,3 +1,5 @@
+import '../firebase/firestore_collections.dart';
+
 class StoreSettings {
   final String storeName;
   final String address;
@@ -36,5 +38,38 @@ class StoreSettings {
       isFirstRunCompleted: isFirstRunCompleted ?? this.isFirstRunCompleted,
     );
   }
-}
 
+  Map<String, dynamic> toMap() {
+    return {
+      'storeName': storeName,
+      'address': address,
+      'phone': phone,
+      'receiptFooter': receiptFooter,
+      'nearExpiryDays': nearExpiryDays,
+      'autoLogoutMinutes': autoLogoutMinutes,
+      'isFirstRunCompleted': isFirstRunCompleted,
+    };
+  }
+
+  factory StoreSettings.fromMap(Map<String, dynamic> map) {
+    return StoreSettings(
+      storeName: map['storeName']?.toString() ?? 'Tariq Medical Store',
+      address: map['address']?.toString() ?? 'Main Bazaar, Hujra Shah Muqeem',
+      phone: map['phone']?.toString() ?? '0300-1234567',
+      receiptFooter:
+          map['receiptFooter']?.toString() ??
+          'Get well soon! Check medicine expiry before leaving.',
+      nearExpiryDays: FirestoreParsers.parseInt(
+        map['nearExpiryDays'],
+        fallback: 30,
+      ),
+      autoLogoutMinutes: FirestoreParsers.parseInt(
+        map['autoLogoutMinutes'],
+        fallback: 10,
+      ),
+      isFirstRunCompleted: FirestoreParsers.parseBool(
+        map['isFirstRunCompleted'],
+      ),
+    );
+  }
+}

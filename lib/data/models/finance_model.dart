@@ -1,3 +1,5 @@
+import '../firebase/firestore_collections.dart';
+
 class CashRegister {
   final String id;
   final DateTime openingTime;
@@ -60,6 +62,40 @@ class CashRegister {
       closedBy: closedBy ?? this.closedBy,
     );
   }
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'openingTime': FirestoreParsers.toTimestamp(openingTime),
+    'closingTime': FirestoreParsers.toNullableTimestamp(closingTime),
+    'openingCash': openingCash,
+    'totalCashSales': totalCashSales,
+    'totalCashExpenses': totalCashExpenses,
+    'expectedCash': expectedCash,
+    'actualCash': actualCash,
+    'difference': difference,
+    'isOpen': isOpen,
+    'notes': notes,
+    'openedBy': openedBy,
+    'closedBy': closedBy,
+  };
+
+  factory CashRegister.fromMap(Map<String, dynamic> map, {String? id}) {
+    return CashRegister(
+      id: id ?? map['id']?.toString() ?? '',
+      openingTime: FirestoreParsers.parseDate(map['openingTime']),
+      closingTime: FirestoreParsers.parseNullableDate(map['closingTime']),
+      openingCash: FirestoreParsers.parseDouble(map['openingCash']),
+      totalCashSales: FirestoreParsers.parseDouble(map['totalCashSales']),
+      totalCashExpenses: FirestoreParsers.parseDouble(map['totalCashExpenses']),
+      expectedCash: FirestoreParsers.parseDouble(map['expectedCash']),
+      actualCash: FirestoreParsers.parseDouble(map['actualCash']),
+      difference: FirestoreParsers.parseDouble(map['difference']),
+      isOpen: FirestoreParsers.parseBool(map['isOpen'], fallback: true),
+      notes: map['notes']?.toString() ?? '',
+      openedBy: map['openedBy']?.toString() ?? '',
+      closedBy: map['closedBy']?.toString(),
+    );
+  }
 }
 
 enum ExpenseCategory {
@@ -93,6 +129,32 @@ class Expense {
     required this.date,
     required this.recordedBy,
   });
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'category': category.name,
+    'amount': amount,
+    'description': description,
+    'paymentMethod': paymentMethod,
+    'date': FirestoreParsers.toTimestamp(date),
+    'recordedBy': recordedBy,
+  };
+
+  factory Expense.fromMap(Map<String, dynamic> map, {String? id}) {
+    return Expense(
+      id: id ?? map['id']?.toString() ?? '',
+      category: FirestoreParsers.parseEnum(
+        ExpenseCategory.values,
+        map['category'],
+        ExpenseCategory.misc,
+      ),
+      amount: FirestoreParsers.parseDouble(map['amount']),
+      description: map['description']?.toString() ?? '',
+      paymentMethod: map['paymentMethod']?.toString() ?? 'Cash',
+      date: FirestoreParsers.parseDate(map['date']),
+      recordedBy: map['recordedBy']?.toString() ?? '',
+    );
+  }
 }
 
 class DailyClosingSummary {
@@ -125,5 +187,40 @@ class DailyClosingSummary {
     required this.closedBy,
     this.isFinalized = false,
   });
-}
 
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'date': FirestoreParsers.toTimestamp(date),
+    'openingCash': openingCash,
+    'cashSales': cashSales,
+    'cardSales': cardSales,
+    'totalSales': totalSales,
+    'totalExpenses': totalExpenses,
+    'expectedCashInDrawer': expectedCashInDrawer,
+    'actualCashCounted': actualCashCounted,
+    'difference': difference,
+    'notes': notes,
+    'closedBy': closedBy,
+    'isFinalized': isFinalized,
+  };
+
+  factory DailyClosingSummary.fromMap(Map<String, dynamic> map, {String? id}) {
+    return DailyClosingSummary(
+      id: id ?? map['id']?.toString() ?? '',
+      date: FirestoreParsers.parseDate(map['date']),
+      openingCash: FirestoreParsers.parseDouble(map['openingCash']),
+      cashSales: FirestoreParsers.parseDouble(map['cashSales']),
+      cardSales: FirestoreParsers.parseDouble(map['cardSales']),
+      totalSales: FirestoreParsers.parseDouble(map['totalSales']),
+      totalExpenses: FirestoreParsers.parseDouble(map['totalExpenses']),
+      expectedCashInDrawer: FirestoreParsers.parseDouble(
+        map['expectedCashInDrawer'],
+      ),
+      actualCashCounted: FirestoreParsers.parseDouble(map['actualCashCounted']),
+      difference: FirestoreParsers.parseDouble(map['difference']),
+      notes: map['notes']?.toString() ?? '',
+      closedBy: map['closedBy']?.toString() ?? '',
+      isFinalized: FirestoreParsers.parseBool(map['isFinalized']),
+    );
+  }
+}

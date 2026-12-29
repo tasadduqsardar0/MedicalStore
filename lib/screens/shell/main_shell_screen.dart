@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../widgets/app_drawer.dart';
-import '../../providers/inventory_provider.dart';
+import '../../viewmodels/inventory_view_model.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../billing/new_sale_screen.dart';
 import '../inventory/stock_home_screen.dart';
@@ -36,8 +37,9 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final inventory = context.watch<InventoryProvider>();
-    final alertCount = inventory.lowStockMedicines.length +
+    final inventory = context.watch<InventoryViewModel>();
+    final alertCount =
+        inventory.lowStockMedicines.length +
         inventory.nearExpiryBatches.length +
         inventory.expiredBatches.length;
 
@@ -58,10 +60,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
       child: Scaffold(
         key: _scaffoldKey,
         drawer: AppDrawer(onSelectDashboard: () => switchTab(0)),
-        body: IndexedStack(
-          index: _currentIndex,
-          children: screens,
-        ),
+        body: IndexedStack(index: _currentIndex, children: screens),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _currentIndex,
           onDestinationSelected: (idx) {
@@ -106,4 +105,3 @@ class _MainShellScreenState extends State<MainShellScreen> {
     );
   }
 }
-

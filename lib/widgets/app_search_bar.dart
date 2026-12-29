@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../core/app_colors.dart';
 
 class AppSearchBar extends StatelessWidget {
@@ -33,13 +34,21 @@ class AppSearchBar extends StatelessWidget {
         style: const TextStyle(fontSize: 14),
         decoration: InputDecoration(
           hintText: hintText,
-          prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.textSecondary),
+          prefixIcon: const Icon(
+            Icons.search,
+            size: 20,
+            color: AppColors.textSecondary,
+          ),
           suffixIcon: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (controller.text.isNotEmpty)
                 IconButton(
-                  icon: const Icon(Icons.close, size: 18, color: AppColors.textSecondary),
+                  icon: const Icon(
+                    Icons.close,
+                    size: 18,
+                    color: AppColors.textSecondary,
+                  ),
                   onPressed: () {
                     controller.clear();
                     if (onClear != null) onClear!();
@@ -51,7 +60,9 @@ class AppSearchBar extends StatelessWidget {
                   icon: Icon(
                     Icons.tune,
                     size: 20,
-                    color: hasFilter ? AppColors.primary : AppColors.textSecondary,
+                    color: hasFilter
+                        ? AppColors.primary
+                        : AppColors.textSecondary,
                   ),
                   onPressed: onFilterTap,
                 ),
@@ -60,10 +71,12 @@ class AppSearchBar extends StatelessWidget {
           border: InputBorder.none,
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 12,
+          ),
         ),
       ),
     );
   }
 }
-

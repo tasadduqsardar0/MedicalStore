@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../core/role_guard.dart';
 import '../../data/models/finance_model.dart';
 import '../../widgets/empty_state.dart';
-import '../../providers/finance_provider.dart';
+import '../../viewmodels/finance_view_model.dart';
 
 class ExpensesScreen extends StatefulWidget {
   const ExpensesScreen({super.key});
@@ -22,9 +23,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     return RoleGuard(
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(
-          title: const Text('Store Expenses'),
-        ),
+        appBar: AppBar(title: const Text('Store Expenses')),
         floatingActionButton: FloatingActionButton.extended(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
@@ -32,12 +31,14 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
           label: const Text('Add Expense'),
           onPressed: () => Navigator.pushNamed(context, '/add-expense'),
         ),
-        body: Consumer<FinanceProvider>(
+        body: Consumer<FinanceViewModel>(
           builder: (context, financeProvider, _) {
             final allExpenses = financeProvider.expenses;
             final expenses = _selectedCategory == null
                 ? allExpenses
-                : allExpenses.where((e) => e.category == _selectedCategory).toList();
+                : allExpenses
+                      .where((e) => e.category == _selectedCategory)
+                      .toList();
 
             final totalSpent = expenses.fold(0.0, (sum, e) => sum + e.amount);
 
@@ -52,11 +53,19 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                     children: [
                       const Text(
                         'Total Expenses:',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                       Text(
                         AppFormatters.currency(totalSpent),
-                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.danger),
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.danger,
+                        ),
                       ),
                     ],
                   ),
@@ -68,14 +77,18 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                   height: 48,
                   child: ListView(
                     scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     children: [
                       Padding(
                         padding: const EdgeInsets.only(right: 8.0),
                         child: FilterChip(
                           label: const Text('All Categories'),
                           selected: _selectedCategory == null,
-                          onSelected: (_) => setState(() => _selectedCategory = null),
+                          onSelected: (_) =>
+                              setState(() => _selectedCategory = null),
                         ),
                       ),
                       ...ExpenseCategory.values.map((cat) {
@@ -85,7 +98,9 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                           child: FilterChip(
                             label: Text(cat.label),
                             selected: isSelected,
-                            onSelected: (_) => setState(() => _selectedCategory = isSelected ? null : cat),
+                            onSelected: (_) => setState(
+                              () => _selectedCategory = isSelected ? null : cat,
+                            ),
                           ),
                         );
                       }),
@@ -100,7 +115,8 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                           title: 'No Expenses Recorded',
                           message: 'Log store expenses such as rent, electricity, tea, supplies and salaries.',
                           buttonText: 'Add First Expense',
-                          onButtonPressed: () => Navigator.pushNamed(context, '/add-expense'),
+                          onButtonPressed: () =>
+                              Navigator.pushNamed(context, '/add-expense'),
                         )
                       : ListView.builder(
                           padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
@@ -117,15 +133,30 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                                     color: AppColors.dangerLight,
                                     borderRadius: BorderRadius.circular(8),
                                   ),
-                                  child: const Icon(Icons.arrow_outward, color: AppColors.danger, size: 20),
+                                  child: const Icon(
+                                    Icons.arrow_outward,
+                                    color: AppColors.danger,
+                                    size: 20,
+                                  ),
                                 ),
                                 title: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(exp.category.label, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                    Text(
+                                      exp.category.label,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13,
+                                      ),
+                                    ),
                                     Text(
                                       '- ${AppFormatters.currency(exp.amount)}',
-                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.danger),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14,
+                                        color: AppColors.danger,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -133,10 +164,19 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     if (exp.description.isNotEmpty)
-                                      Text(exp.description, style: const TextStyle(fontSize: 12, color: AppColors.textPrimary)),
+                                      Text(
+                                        exp.description,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
                                     Text(
                                       '${AppFormatters.date(exp.date)} • ${exp.paymentMethod} • Recorded by ${exp.recordedBy}',
-                                      style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        color: AppColors.textSecondary,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -153,4 +193,3 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     );
   }
 }
-

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../core/role_guard.dart';
 import '../../data/models/purchase_order_model.dart';
 import '../../widgets/empty_state.dart';
-import '../../providers/supplier_provider.dart';
+import '../../viewmodels/supplier_view_model.dart';
 
 class PurchaseOrdersScreen extends StatelessWidget {
   const PurchaseOrdersScreen({super.key});
@@ -15,9 +16,7 @@ class PurchaseOrdersScreen extends StatelessWidget {
     return RoleGuard(
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(
-          title: const Text('Purchase Orders (PO)'),
-        ),
+        appBar: AppBar(title: const Text('Purchase Orders (PO)')),
         floatingActionButton: FloatingActionButton.extended(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
@@ -25,7 +24,7 @@ class PurchaseOrdersScreen extends StatelessWidget {
           label: const Text('New Order'),
           onPressed: () => Navigator.pushNamed(context, '/new-po'),
         ),
-        body: Consumer<SupplierProvider>(
+        body: Consumer<SupplierViewModel>(
           builder: (context, supplierProvider, _) {
             final orders = supplierProvider.purchaseOrders;
 
@@ -58,18 +57,28 @@ class PurchaseOrdersScreen extends StatelessWidget {
                           children: [
                             Text(
                               po.poNumber,
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
                             ),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
                               decoration: BoxDecoration(
-                                color: isReceived ? AppColors.successLight : AppColors.primaryLight,
+                                color: isReceived
+                                    ? AppColors.successLight
+                                    : AppColors.primaryLight,
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
                                 po.status.label,
                                 style: TextStyle(
-                                  color: isReceived ? AppColors.success : AppColors.primaryDark,
+                                  color: isReceived
+                                      ? AppColors.success
+                                      : AppColors.primaryDark,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 11,
                                 ),
@@ -78,24 +87,53 @@ class PurchaseOrdersScreen extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 6),
-                        Text('Supplier: ${po.supplierName}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                        Text('Date: ${AppFormatters.date(po.orderDate)} • ${po.items.length} items ordered', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        Text(
+                          'Supplier: ${po.supplierName}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
+                        Text(
+                          'Date: ${AppFormatters.date(po.orderDate)} • ${po.items.length} items ordered',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
                         if (po.notes.isNotEmpty)
-                          Text('Notes: ${po.notes}', style: const TextStyle(fontSize: 11, color: AppColors.textTertiary)),
+                          Text(
+                            'Notes: ${po.notes}',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textTertiary,
+                            ),
+                          ),
                         const Divider(height: 18),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
                               AppFormatters.currency(po.totalAmount),
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.primaryDark),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                                color: AppColors.primaryDark,
+                              ),
                             ),
                             if (!isReceived)
                               ElevatedButton.icon(
-                                icon: const Icon(Icons.check_circle_outline, size: 16),
+                                icon: const Icon(
+                                  Icons.check_circle_outline,
+                                  size: 16,
+                                ),
                                 label: const Text('Receive Goods'),
                                 onPressed: () {
-                                  Navigator.pushNamed(context, '/goods-received', arguments: po.id);
+                                  Navigator.pushNamed(
+                                    context,
+                                    '/goods-received',
+                                    arguments: po.id,
+                                  );
                                 },
                               ),
                           ],
@@ -112,4 +150,3 @@ class PurchaseOrdersScreen extends StatelessWidget {
     );
   }
 }
-

@@ -1,0 +1,28 @@
+{
+  "flutter": {
+    "platforms": {
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "tariq-medical-store",
+          "configurations": {
+            "android": "1:140424716025:android:014470a00752ffdce40c28",
+            "ios": "1:140424716025:ios:5f25be1de0dc4615e40c28",
+            "macos": "1:140424716025:ios:5f25be1de0dc4615e40c28",
+            "web": "1:140424716025:web:494f40eda13917ede40c28",
+            "windows": "1:140424716025:web:9152f190975e0794e40c28"
+          }
+        }
+      },
+      "android": {
+        "default": {
+          "projectId": "tariq-medical-store",
+          "appId": "1:140424716025:android:014470a00752ffdce40c28",
+          "fileOutput": "android/app/google-services.json"
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}

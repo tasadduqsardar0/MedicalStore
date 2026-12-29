@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
-import '../../providers/inventory_provider.dart';
-import '../../providers/billing_provider.dart';
+import '../../viewmodels/inventory_view_model.dart';
+import '../../viewmodels/billing_view_model.dart';
 
 class BarcodeScannerScreen extends StatefulWidget {
   const BarcodeScannerScreen({super.key});
@@ -24,8 +25,8 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
   void _onBarcodeDetected(String barcode) {
     if (barcode.trim().isEmpty) return;
 
-    final inventory = Provider.of<InventoryProvider>(context, listen: false);
-    final billing = Provider.of<BillingProvider>(context, listen: false);
+    final inventory = Provider.of<InventoryViewModel>(context, listen: false);
+    final billing = Provider.of<BillingViewModel>(context, listen: false);
 
     final med = inventory.getMedicineByBarcode(barcode.trim());
 
@@ -34,7 +35,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
         medicine: med,
         isLoose: false,
         quantity: 1,
-        inventoryProvider: inventory,
+        inventoryViewModel: inventory,
       );
 
       if (error != null) {
@@ -44,7 +45,9 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Added 1 pack of ${med.name} (${AppFormatters.currency(med.salePrice)}) to bill'),
+            content: Text(
+              'Added 1 pack of ${med.name} (${AppFormatters.currency(med.salePrice)}) to bill',
+            ),
             backgroundColor: AppColors.success,
             duration: const Duration(seconds: 2),
           ),
@@ -63,8 +66,10 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final inventory = context.watch<InventoryProvider>();
-    final barcodedMedicines = inventory.allMedicines.where((m) => m.barcode.isNotEmpty).toList();
+    final inventory = context.watch<InventoryViewModel>();
+    final barcodedMedicines = inventory.allMedicines
+        .where((m) => m.barcode.isNotEmpty)
+        .toList();
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -88,11 +93,18 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.camera_alt_outlined, size: 64, color: Colors.white.withValues(alpha: 0.3)),
+                          Icon(
+                            Icons.camera_alt_outlined,
+                            size: 64,
+                            color: Colors.white.withValues(alpha: 0.3),
+                          ),
                           const SizedBox(height: 12),
                           Text(
                             'Align barcode inside the green viewfinder box',
-                            style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13),
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.6),
+                              fontSize: 13,
+                            ),
                           ),
                         ],
                       ),
@@ -125,7 +137,10 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
                   children: [
                     const Text(
                       'Manual Entry or Quick Scan Test:',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -136,14 +151,18 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
                             keyboardType: TextInputType.number,
                             decoration: const InputDecoration(
                               hintText: 'Type or paste barcode digits...',
-                              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
                             ),
                             onSubmitted: _onBarcodeDetected,
                           ),
                         ),
                         const SizedBox(width: 8),
                         ElevatedButton(
-                          onPressed: () => _onBarcodeDetected(_barcodeInputController.text),
+                          onPressed: () =>
+                              _onBarcodeDetected(_barcodeInputController.text),
                           child: const Text('Scan'),
                         ),
                       ],
@@ -151,11 +170,21 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
                     const SizedBox(height: 12),
 
                     // Quick test tap chips
-                    const Text('Tap a medicine barcode to simulate instant scan:', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                    const Text(
+                      'Tap a medicine barcode to simulate instant scan:',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                     const SizedBox(height: 6),
                     Expanded(
                       child: barcodedMedicines.isEmpty
-                          ? const Center(child: Text('No barcoded medicines found. Load demo data to test!'))
+                          ? const Center(
+                              child: Text(
+                                'No barcoded medicines found. Load demo data to test!',
+                              ),
+                            )
                           : ListView.builder(
                               scrollDirection: Axis.horizontal,
                               itemCount: barcodedMedicines.length,
@@ -165,9 +194,12 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
                                   padding: const EdgeInsets.only(right: 8.0),
                                   child: ActionChip(
                                     avatar: const Icon(Icons.qr_code, size: 16),
-                                    label: Text('${med.name} (${med.barcode.substring(med.barcode.length - 4)})'),
+                                    label: Text(
+                                      '${med.name} (${med.barcode.substring(med.barcode.length - 4)})',
+                                    ),
                                     backgroundColor: AppColors.surfaceVariant,
-                                    onPressed: () => _onBarcodeDetected(med.barcode),
+                                    onPressed: () =>
+                                        _onBarcodeDetected(med.barcode),
                                   ),
                                 );
                               },
@@ -183,4 +215,3 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
     );
   }
 }
-

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../core/app_colors.dart';
 
 class AppTextField extends StatelessWidget {
@@ -108,10 +109,16 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
           style: const TextStyle(fontSize: 14),
           decoration: InputDecoration(
             hintText: widget.hint,
-            prefixIcon: const Icon(Icons.lock_outline, size: 20, color: AppColors.textSecondary),
+            prefixIcon: const Icon(
+              Icons.lock_outline,
+              size: 20,
+              color: AppColors.textSecondary,
+            ),
             suffixIcon: IconButton(
               icon: Icon(
-                _obscureText ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                _obscureText
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
                 size: 20,
                 color: AppColors.textSecondary,
               ),
@@ -127,4 +134,3 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
     );
   }
 }
-

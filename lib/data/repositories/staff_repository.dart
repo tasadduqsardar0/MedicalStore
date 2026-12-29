@@ -36,7 +36,9 @@ class MockStaffRepository implements StaffRepository {
   @override
   User? getUserByUsername(String username) {
     try {
-      return _users.firstWhere((u) => u.username.toLowerCase() == username.trim().toLowerCase());
+      return _users.firstWhere(
+        (u) => u.username.toLowerCase() == username.trim().toLowerCase(),
+      );
     } catch (_) {
       return null;
     }
@@ -106,4 +108,3 @@ class MockStaffRepository implements StaffRepository {
     _logs.clear();
   }
 }
-

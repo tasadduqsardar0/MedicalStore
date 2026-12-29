@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:firebase_core/firebase_core.dart';
+
+import 'firebase_options.dart';
 
 // Core
 import 'core/app_theme.dart';
@@ -7,24 +10,18 @@ import 'core/app_theme.dart';
 // Models
 import 'data/models/sale_model.dart';
 
-// Repositories
-import 'data/repositories/inventory_repository.dart';
-import 'data/repositories/billing_repository.dart';
-import 'data/repositories/supplier_repository.dart';
-import 'data/repositories/prescription_repository.dart';
-import 'data/repositories/finance_repository.dart';
-import 'data/repositories/staff_repository.dart';
-import 'data/repositories/settings_repository.dart';
+// Firebase Repositories
+import 'data/firebase/firestore_service.dart';
 
-// Providers
-import 'providers/auth_provider.dart';
-import 'providers/inventory_provider.dart';
-import 'providers/billing_provider.dart';
-import 'providers/supplier_provider.dart';
-import 'providers/prescription_provider.dart';
-import 'providers/finance_provider.dart';
-import 'providers/reports_provider.dart';
-import 'providers/settings_provider.dart';
+// ViewModels (MVVM State & Business Logic Layer)
+import 'viewmodels/auth_view_model.dart';
+import 'viewmodels/billing_view_model.dart';
+import 'viewmodels/finance_view_model.dart';
+import 'viewmodels/inventory_view_model.dart';
+import 'viewmodels/prescription_view_model.dart';
+import 'viewmodels/reports_view_model.dart';
+import 'viewmodels/settings_view_model.dart';
+import 'viewmodels/supplier_view_model.dart';
 
 // Screens
 import 'screens/auth/first_run_owner_setup_screen.dart';
@@ -86,51 +83,86 @@ import 'screens/settings/backup_restore_screen.dart';
 import 'screens/settings/activity_log_screen.dart';
 import 'screens/dev/developer_tools_screen.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize In-Memory Repositories
-  final inventoryRepo = MockInventoryRepository();
-  final billingRepo = MockBillingRepository();
-  final supplierRepo = MockSupplierRepository();
-  final prescriptionRepo = MockPrescriptionRepository();
-  final financeRepo = MockFinanceRepository();
-  final staffRepo = MockStaffRepository();
-  final settingsRepo = MockSettingsRepository();
+  // Initialize Firebase & Cloud Firestore Repositories
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  final firestoreService = FirestoreService();
+  await firestoreService.initAll();
+
+  final authViewModel = AuthViewModel(
+    staffRepository: firestoreService.staff,
+    settingsRepository: firestoreService.settings,
+  );
+  final inventoryViewModel = InventoryViewModel(
+    inventoryRepository: firestoreService.inventory,
+  )..updateNearExpiryDays(firestoreService.settings.getSettings().nearExpiryDays);
+  final billingViewModel = BillingViewModel(
+    billingRepository: firestoreService.billing,
+  );
+  final supplierViewModel = SupplierViewModel(
+    supplierRepository: firestoreService.supplier,
+  );
+  final prescriptionViewModel = PrescriptionViewModel(
+    prescriptionRepository: firestoreService.prescription,
+  );
+  final financeViewModel = FinanceViewModel(
+    financeRepository: firestoreService.finance,
+  );
+  final settingsViewModel = SettingsViewModel(
+    settingsRepository: firestoreService.settings,
+    staffRepository: firestoreService.staff,
+  );
+
+  // Propagate real-time Cloud Firestore snapshot updates to MVVM ViewModels
+  firestoreService.inventory.onDataChanged = () {
+    inventoryViewModel.refresh();
+    firestoreService.refresh();
+  };
+  firestoreService.billing.onDataChanged = () {
+    billingViewModel.refresh();
+    firestoreService.refresh();
+  };
+  firestoreService.supplier.onDataChanged = () {
+    supplierViewModel.refresh();
+    firestoreService.refresh();
+  };
+  firestoreService.prescription.onDataChanged = () {
+    prescriptionViewModel.refresh();
+    firestoreService.refresh();
+  };
+  firestoreService.finance.onDataChanged = () {
+    financeViewModel.refresh();
+    firestoreService.refresh();
+  };
+  firestoreService.staff.onDataChanged = () {
+    authViewModel.refresh();
+    settingsViewModel.refresh();
+    firestoreService.refresh();
+  };
+  firestoreService.settings.onDataChanged = () {
+    authViewModel.refresh();
+    settingsViewModel.refresh();
+    inventoryViewModel.updateNearExpiryDays(
+      firestoreService.settings.getSettings().nearExpiryDays,
+    );
+    firestoreService.refresh();
+  };
 
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(
-          create: (_) => AuthProvider(
-            staffRepository: staffRepo,
-            settingsRepository: settingsRepo,
-          ),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => InventoryProvider(inventoryRepository: inventoryRepo),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => BillingProvider(billingRepository: billingRepo),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => SupplierProvider(supplierRepository: supplierRepo),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => PrescriptionProvider(prescriptionRepository: prescriptionRepo),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => FinanceProvider(financeRepository: financeRepo),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => ReportsProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => SettingsProvider(
-            settingsRepository: settingsRepo,
-            staffRepository: staffRepo,
-          ),
-        ),
+        ChangeNotifierProvider.value(value: firestoreService),
+        ChangeNotifierProvider.value(value: authViewModel),
+        ChangeNotifierProvider.value(value: inventoryViewModel),
+        ChangeNotifierProvider.value(value: billingViewModel),
+        ChangeNotifierProvider.value(value: supplierViewModel),
+        ChangeNotifierProvider.value(value: prescriptionViewModel),
+        ChangeNotifierProvider.value(value: financeViewModel),
+        ChangeNotifierProvider(create: (_) => ReportsViewModel()),
+        ChangeNotifierProvider.value(value: settingsViewModel),
       ],
       child: const TariqMedicalStoreApp(),
     ),
@@ -138,15 +170,20 @@ void main() {
 }
 
 class TariqMedicalStoreApp extends StatelessWidget {
-  static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
 
   const TariqMedicalStoreApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.read<AuthProvider>();
+    final auth = context.read<AuthViewModel>();
+
     auth.onAutoLogout = () {
-      navigatorKey.currentState?.pushNamedAndRemoveUntil('/login', (route) => false);
+      navigatorKey.currentState?.pushNamedAndRemoveUntil(
+        '/login',
+        (route) => false,
+      );
     };
 
     return Listener(
@@ -158,26 +195,39 @@ class TariqMedicalStoreApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
         initialRoute: auth.isFirstRunCompleted ? '/login' : '/first-run',
+
         onGenerateRoute: (settings) {
           switch (settings.name) {
             // Module 1: Auth
             case '/first-run':
-              return MaterialPageRoute(builder: (_) => const FirstRunOwnerSetupScreen());
+              return MaterialPageRoute(
+                builder: (_) => const FirstRunOwnerSetupScreen(),
+              );
+
             case '/recovery-code':
               final args = settings.arguments as Map<String, dynamic>?;
+
               return MaterialPageRoute(
                 builder: (_) => RecoveryCodeScreen(
                   recoveryCode: args?['code'] ?? 'RECOVERY-CODE',
                   isFirstRun: args?['isFirstRun'] ?? false,
                 ),
               );
+
             case '/login':
               return MaterialPageRoute(builder: (_) => const LoginScreen());
+
             case '/forgot-password':
-              return MaterialPageRoute(builder: (_) => const ForgotPasswordScreen());
+              return MaterialPageRoute(
+                builder: (_) => const ForgotPasswordScreen(),
+              );
+
             case '/new-recovery-code':
               final code = settings.arguments as String? ?? 'NEW-CODE';
-              return MaterialPageRoute(builder: (_) => NewRecoveryCodeScreen(newRecoveryCode: code));
+
+              return MaterialPageRoute(
+                builder: (_) => NewRecoveryCodeScreen(newRecoveryCode: code),
+              );
 
             // Shell & Navigation
             case '/main':
@@ -185,155 +235,323 @@ class TariqMedicalStoreApp extends StatelessWidget {
 
             // Module 2: Dashboard & Profile
             case '/dashboard':
-              return MaterialPageRoute(builder: (_) => const MainShellScreen(initialTab: 0));
+              return MaterialPageRoute(
+                builder: (_) => const MainShellScreen(initialTab: 0),
+              );
+
             case '/notifications':
-              return MaterialPageRoute(builder: (_) => const NotificationsScreen());
+              return MaterialPageRoute(
+                builder: (_) => const NotificationsScreen(),
+              );
+
             case '/profile':
               return MaterialPageRoute(builder: (_) => const ProfileScreen());
 
-            // Module 3: Inventory (14 screens)
+            // Module 3: Inventory
             case '/inventory':
-              return MaterialPageRoute(builder: (_) => const MainShellScreen(initialTab: 2));
+              return MaterialPageRoute(
+                builder: (_) => const MainShellScreen(initialTab: 2),
+              );
+
             case '/medicines':
-              return MaterialPageRoute(builder: (_) => const MedicinesListScreen());
+              return MaterialPageRoute(
+                builder: (_) => const MedicinesListScreen(),
+              );
+
             case '/add-medicine':
-              return MaterialPageRoute(builder: (_) => const AddEditMedicineScreen());
+              return MaterialPageRoute(
+                builder: (_) => const AddEditMedicineScreen(),
+              );
+
             case '/edit-medicine':
               final medId = settings.arguments as String?;
-              return MaterialPageRoute(builder: (_) => AddEditMedicineScreen(medicineId: medId));
+
+              return MaterialPageRoute(
+                builder: (_) => AddEditMedicineScreen(medicineId: medId),
+              );
+
             case '/medicine-detail':
               final medId = settings.arguments as String;
-              return MaterialPageRoute(builder: (_) => MedicineDetailScreen(medicineId: medId));
+
+              return MaterialPageRoute(
+                builder: (_) => MedicineDetailScreen(medicineId: medId),
+              );
+
             case '/categories':
-              return MaterialPageRoute(builder: (_) => const CategoriesScreen());
+              return MaterialPageRoute(
+                builder: (_) => const CategoriesScreen(),
+              );
+
             case '/batches':
-              return MaterialPageRoute(builder: (_) => const BatchesListScreen());
+              return MaterialPageRoute(
+                builder: (_) => const BatchesListScreen(),
+              );
+
             case '/add-batch':
               final medId = settings.arguments as String?;
-              return MaterialPageRoute(builder: (_) => AddBatchScreen(preselectedMedicineId: medId));
+
+              return MaterialPageRoute(
+                builder: (_) => AddBatchScreen(preselectedMedicineId: medId),
+              );
+
             case '/stock-adjustment':
-              return MaterialPageRoute(builder: (_) => const StockAdjustmentScreen());
+              return MaterialPageRoute(
+                builder: (_) => const StockAdjustmentScreen(),
+              );
+
             case '/low-stock':
               return MaterialPageRoute(builder: (_) => const LowStockScreen());
+
             case '/expiry':
               final tabIdx = settings.arguments as int? ?? 0;
-              return MaterialPageRoute(builder: (_) => ExpiryScreen(initialTabIndex: tabIdx));
+
+              return MaterialPageRoute(
+                builder: (_) => ExpiryScreen(initialTabIndex: tabIdx),
+              );
+
             case '/disposal':
               return MaterialPageRoute(builder: (_) => const DisposalScreen());
+
             case '/substitutes':
               final generic = settings.arguments as String?;
-              return MaterialPageRoute(builder: (_) => SubstitutesSearchScreen(initialGenericName: generic));
-            case '/stock-audit':
-              return MaterialPageRoute(builder: (_) => const StockAuditScreen());
-            case '/barcode-labels':
-              return MaterialPageRoute(builder: (_) => const BarcodeLabelsScreen());
 
-            // Module 4: Billing and Sales (9 screens)
+              return MaterialPageRoute(
+                builder: (_) =>
+                    SubstitutesSearchScreen(initialGenericName: generic),
+              );
+
+            case '/stock-audit':
+              return MaterialPageRoute(
+                builder: (_) => const StockAuditScreen(),
+              );
+
+            case '/barcode-labels':
+              return MaterialPageRoute(
+                builder: (_) => const BarcodeLabelsScreen(),
+              );
+
+            // Module 4: Billing and Sales
             case '/new-sale':
-              return MaterialPageRoute(builder: (_) => const MainShellScreen(initialTab: 1));
+              return MaterialPageRoute(
+                builder: (_) => const MainShellScreen(initialTab: 1),
+              );
+
             case '/payment':
               return MaterialPageRoute(builder: (_) => const PaymentScreen());
+
             case '/receipt-preview':
               final sale = settings.arguments as Sale;
-              return MaterialPageRoute(builder: (_) => ReceiptPreviewScreen(sale: sale));
+
+              return MaterialPageRoute(
+                builder: (_) => ReceiptPreviewScreen(sale: sale),
+              );
+
             case '/held-bills':
               return MaterialPageRoute(builder: (_) => const HeldBillsScreen());
+
             case '/sales-history':
-              return MaterialPageRoute(builder: (_) => const SalesHistoryScreen());
+              return MaterialPageRoute(
+                builder: (_) => const SalesHistoryScreen(),
+              );
+
             case '/invoice-detail':
               final saleId = settings.arguments as String;
-              return MaterialPageRoute(builder: (_) => InvoiceDetailScreen(saleId: saleId));
+
+              return MaterialPageRoute(
+                builder: (_) => InvoiceDetailScreen(saleId: saleId),
+              );
+
             case '/sales-return':
               final sale = settings.arguments as Sale?;
-              return MaterialPageRoute(builder: (_) => SalesReturnScreen(preloadedSale: sale));
+
+              return MaterialPageRoute(
+                builder: (_) => SalesReturnScreen(preloadedSale: sale),
+              );
+
             case '/return-refund-confirmation':
               final data = settings.arguments as Map<String, dynamic>;
-              return MaterialPageRoute(builder: (_) => ReturnConfirmationRefundScreen(returnData: data));
-            case '/barcode-scanner':
-              return MaterialPageRoute(builder: (_) => const BarcodeScannerScreen());
 
-            // Module 5: Purchasing and Suppliers (8 screens)
+              return MaterialPageRoute(
+                builder: (_) =>
+                    ReturnConfirmationRefundScreen(returnData: data),
+              );
+
+            case '/barcode-scanner':
+              return MaterialPageRoute(
+                builder: (_) => const BarcodeScannerScreen(),
+              );
+
+            // Module 5: Purchasing and Suppliers
             case '/purchasing':
             case '/suppliers':
-              return MaterialPageRoute(builder: (_) => const SuppliersListScreen());
+              return MaterialPageRoute(
+                builder: (_) => const SuppliersListScreen(),
+              );
+
             case '/add-supplier':
-              return MaterialPageRoute(builder: (_) => const AddEditSupplierScreen());
+              return MaterialPageRoute(
+                builder: (_) => const AddEditSupplierScreen(),
+              );
+
             case '/edit-supplier':
               final supId = settings.arguments as String;
-              return MaterialPageRoute(builder: (_) => AddEditSupplierScreen(supplierId: supId));
+
+              return MaterialPageRoute(
+                builder: (_) => AddEditSupplierScreen(supplierId: supId),
+              );
+
             case '/supplier-profile':
               final supId = settings.arguments as String;
-              return MaterialPageRoute(builder: (_) => SupplierProfileLedgerScreen(supplierId: supId));
+
+              return MaterialPageRoute(
+                builder: (_) => SupplierProfileLedgerScreen(supplierId: supId),
+              );
+
             case '/purchase-orders':
-              return MaterialPageRoute(builder: (_) => const PurchaseOrdersScreen());
+              return MaterialPageRoute(
+                builder: (_) => const PurchaseOrdersScreen(),
+              );
+
             case '/new-po':
               final supId = settings.arguments as String?;
-              return MaterialPageRoute(builder: (_) => NewPurchaseOrderScreen(preselectedSupplierId: supId));
+
+              return MaterialPageRoute(
+                builder: (_) =>
+                    NewPurchaseOrderScreen(preselectedSupplierId: supId),
+              );
+
             case '/goods-received':
               final poId = settings.arguments as String?;
-              return MaterialPageRoute(builder: (_) => GoodsReceivedScreen(purchaseOrderId: poId));
+
+              return MaterialPageRoute(
+                builder: (_) => GoodsReceivedScreen(purchaseOrderId: poId),
+              );
+
             case '/purchase-return':
-              return MaterialPageRoute(builder: (_) => const PurchaseReturnScreen());
+              return MaterialPageRoute(
+                builder: (_) => const PurchaseReturnScreen(),
+              );
+
             case '/supplier-payment':
               final supId = settings.arguments as String?;
-              return MaterialPageRoute(builder: (_) => SupplierPaymentScreen(preselectedSupplierId: supId));
 
-            // Prescriptions and Controlled Drugs (3 screens)
+              return MaterialPageRoute(
+                builder: (_) =>
+                    SupplierPaymentScreen(preselectedSupplierId: supId),
+              );
+
+            // Prescriptions and Controlled Drugs
             case '/prescriptions':
-              return MaterialPageRoute(builder: (_) => const PrescriptionsScreen());
+              return MaterialPageRoute(
+                builder: (_) => const PrescriptionsScreen(),
+              );
+
             case '/doctors':
               return MaterialPageRoute(builder: (_) => const DoctorsScreen());
-            case '/controlled-drugs':
-              return MaterialPageRoute(builder: (_) => const ControlledDrugRegisterScreen());
 
-            // Module 8: Finance (5 screens)
+            case '/controlled-drugs':
+              return MaterialPageRoute(
+                builder: (_) => const ControlledDrugRegisterScreen(),
+              );
+
+            // Module 8: Finance
             case '/finance':
             case '/cash-register':
-              return MaterialPageRoute(builder: (_) => const CashRegisterScreen());
+              return MaterialPageRoute(
+                builder: (_) => const CashRegisterScreen(),
+              );
+
             case '/daily-closing':
-              return MaterialPageRoute(builder: (_) => const DailyClosingSummaryScreen());
+              return MaterialPageRoute(
+                builder: (_) => const DailyClosingSummaryScreen(),
+              );
+
             case '/expenses':
               return MaterialPageRoute(builder: (_) => const ExpensesScreen());
+
             case '/add-expense':
-              return MaterialPageRoute(builder: (_) => const AddExpenseScreen());
+              return MaterialPageRoute(
+                builder: (_) => const AddExpenseScreen(),
+              );
+
             case '/profit-and-loss':
-              return MaterialPageRoute(builder: (_) => const ProfitAndLossScreen());
+              return MaterialPageRoute(
+                builder: (_) => const ProfitAndLossScreen(),
+              );
 
-            // Module 9: Reports (8 screens)
+            // Module 9: Reports
             case '/reports':
-              return MaterialPageRoute(builder: (_) => const ReportsHomeScreen());
-            case '/sales-report':
-              return MaterialPageRoute(builder: (_) => const SalesReportScreen());
-            case '/purchase-report':
-              return MaterialPageRoute(builder: (_) => const PurchaseReportScreen());
-            case '/stock-report':
-              return MaterialPageRoute(builder: (_) => const StockReportScreen());
-            case '/expiry-report':
-              return MaterialPageRoute(builder: (_) => const ExpiryReportScreen());
-            case '/profit-report':
-              return MaterialPageRoute(builder: (_) => const ProfitReportScreen());
-            case '/staff-performance-report':
-              return MaterialPageRoute(builder: (_) => const StaffPerformanceReportScreen());
+              return MaterialPageRoute(
+                builder: (_) => const ReportsHomeScreen(),
+              );
 
-            // Module 10: Staff and Settings (5 screens)
+            case '/sales-report':
+              return MaterialPageRoute(
+                builder: (_) => const SalesReportScreen(),
+              );
+
+            case '/purchase-report':
+              return MaterialPageRoute(
+                builder: (_) => const PurchaseReportScreen(),
+              );
+
+            case '/stock-report':
+              return MaterialPageRoute(
+                builder: (_) => const StockReportScreen(),
+              );
+
+            case '/expiry-report':
+              return MaterialPageRoute(
+                builder: (_) => const ExpiryReportScreen(),
+              );
+
+            case '/profit-report':
+              return MaterialPageRoute(
+                builder: (_) => const ProfitReportScreen(),
+              );
+
+            case '/staff-performance-report':
+              return MaterialPageRoute(
+                builder: (_) => const StaffPerformanceReportScreen(),
+              );
+
+            // Module 10: Staff and Settings
             case '/settings':
             case '/store-settings':
-              return MaterialPageRoute(builder: (_) => const StoreProfileSettingsScreen());
+              return MaterialPageRoute(
+                builder: (_) => const StoreProfileSettingsScreen(),
+              );
+
             case '/staff-list':
               return MaterialPageRoute(builder: (_) => const StaffListScreen());
+
             case '/add-staff':
-              return MaterialPageRoute(builder: (_) => const AddEditStaffScreen());
+              return MaterialPageRoute(
+                builder: (_) => const AddEditStaffScreen(),
+              );
+
             case '/edit-staff':
               final sId = settings.arguments as String;
-              return MaterialPageRoute(builder: (_) => AddEditStaffScreen(staffId: sId));
+
+              return MaterialPageRoute(
+                builder: (_) => AddEditStaffScreen(staffId: sId),
+              );
+
             case '/backup-restore':
-              return MaterialPageRoute(builder: (_) => const BackupRestoreScreen());
+              return MaterialPageRoute(
+                builder: (_) => const BackupRestoreScreen(),
+              );
+
             case '/activity-log':
-              return MaterialPageRoute(builder: (_) => const ActivityLogScreen());
+              return MaterialPageRoute(
+                builder: (_) => const ActivityLogScreen(),
+              );
 
             // Developer Tools
             case '/dev-tools':
-              return MaterialPageRoute(builder: (_) => const DeveloperToolsScreen());
+              return MaterialPageRoute(
+                builder: (_) => const DeveloperToolsScreen(),
+              );
 
             default:
               return MaterialPageRoute(builder: (_) => const MainShellScreen());

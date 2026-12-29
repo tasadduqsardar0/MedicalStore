@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../core/role_guard.dart';
 import '../../widgets/empty_state.dart';
-import '../../providers/supplier_provider.dart';
+import '../../viewmodels/supplier_view_model.dart';
 
 class SupplierProfileLedgerScreen extends StatelessWidget {
   final String supplierId;
@@ -14,7 +15,7 @@ class SupplierProfileLedgerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RoleGuard(
-      child: Consumer<SupplierProvider>(
+      child: Consumer<SupplierViewModel>(
         builder: (context, supplierProvider, _) {
           final sup = supplierProvider.getSupplierById(supplierId);
           if (sup == null) {
@@ -34,7 +35,11 @@ class SupplierProfileLedgerScreen extends StatelessWidget {
                 IconButton(
                   icon: const Icon(Icons.edit_outlined),
                   onPressed: () {
-                    Navigator.pushNamed(context, '/edit-supplier', arguments: sup.id);
+                    Navigator.pushNamed(
+                      context,
+                      '/edit-supplier',
+                      arguments: sup.id,
+                    );
                   },
                 ),
               ],
@@ -51,7 +56,11 @@ class SupplierProfileLedgerScreen extends StatelessWidget {
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.shopping_bag_outlined),
                       label: const Text('New Order'),
-                      onPressed: () => Navigator.pushNamed(context, '/new-po', arguments: sup.id),
+                      onPressed: () => Navigator.pushNamed(
+                        context,
+                        '/new-po',
+                        arguments: sup.id,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -59,7 +68,11 @@ class SupplierProfileLedgerScreen extends StatelessWidget {
                     child: ElevatedButton.icon(
                       icon: const Icon(Icons.payment),
                       label: const Text('Record Payment'),
-                      onPressed: () => Navigator.pushNamed(context, '/supplier-payment', arguments: sup.id),
+                      onPressed: () => Navigator.pushNamed(
+                        context,
+                        '/supplier-payment',
+                        arguments: sup.id,
+                      ),
                     ),
                   ),
                 ],
@@ -81,19 +94,29 @@ class SupplierProfileLedgerScreen extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 sup.companyName,
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
                               ),
                             ),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
                               decoration: BoxDecoration(
-                                color: sup.balancePayable > 0 ? AppColors.dangerLight : AppColors.successLight,
+                                color: sup.balancePayable > 0
+                                    ? AppColors.dangerLight
+                                    : AppColors.successLight,
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text(
                                 'Payable: ${AppFormatters.currency(sup.balancePayable)}',
                                 style: TextStyle(
-                                  color: sup.balancePayable > 0 ? AppColors.danger : AppColors.success,
+                                  color: sup.balancePayable > 0
+                                      ? AppColors.danger
+                                      : AppColors.success,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 12,
                                 ),
@@ -102,12 +125,33 @@ class SupplierProfileLedgerScreen extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        Text('Contact Person: ${sup.contactPerson}', style: const TextStyle(fontSize: 13)),
-                        Text('Phone: ${sup.phone}', style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                        Text(
+                          'Contact Person: ${sup.contactPerson}',
+                          style: const TextStyle(fontSize: 13),
+                        ),
+                        Text(
+                          'Phone: ${sup.phone}',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
                         if (sup.email.isNotEmpty)
-                          Text('Email: ${sup.email}', style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                          Text(
+                            'Email: ${sup.email}',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
                         if (sup.address.isNotEmpty)
-                          Text('Address: ${sup.address}', style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                          Text(
+                            'Address: ${sup.address}',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -116,7 +160,11 @@ class SupplierProfileLedgerScreen extends StatelessWidget {
 
                 const Text(
                   'Supplier Ledger Statements',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.textPrimary),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
                 const SizedBox(height: 8),
 
@@ -126,7 +174,8 @@ class SupplierProfileLedgerScreen extends StatelessWidget {
                     title: 'No Ledger Entries',
                     message: 'Purchases, received shipments, and recorded payments will be listed here.',
                   )
-                    else ...ledger.map((entry) {
+                else
+                  ...ledger.map((entry) {
                     final isPayment = entry.type.name == 'paymentMade';
                     final isReturn = entry.type.name == 'purchaseReturn';
 
@@ -138,27 +187,45 @@ class SupplierProfileLedgerScreen extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: isPayment
                                 ? AppColors.successLight
-                                : (isReturn ? AppColors.warningLight : AppColors.primaryLight),
+                                : (isReturn
+                                      ? AppColors.warningLight
+                                      : AppColors.primaryLight),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Icon(
-                            isPayment ? Icons.arrow_downward : (isReturn ? Icons.keyboard_return : Icons.inventory_2),
+                            isPayment
+                                ? Icons.arrow_downward
+                                : (isReturn
+                                      ? Icons.keyboard_return
+                                      : Icons.inventory_2),
                             color: isPayment
                                 ? AppColors.success
-                                : (isReturn ? AppColors.warning : AppColors.primaryDark),
+                                : (isReturn
+                                      ? AppColors.warning
+                                      : AppColors.primaryDark),
                             size: 20,
                           ),
                         ),
                         title: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(entry.type.label, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                            Text(
+                              entry.type.label,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                              ),
+                            ),
                             Text(
                               '${isPayment || isReturn ? "-" : "+"}${AppFormatters.currency(entry.amount)}',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
-                                color: isPayment ? AppColors.success : (isReturn ? AppColors.warning : AppColors.danger),
+                                color: isPayment
+                                    ? AppColors.success
+                                    : (isReturn
+                                          ? AppColors.warning
+                                          : AppColors.danger),
                               ),
                             ),
                           ],
@@ -166,12 +233,25 @@ class SupplierProfileLedgerScreen extends StatelessWidget {
                         subtitle: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('${entry.reference} • ${AppFormatters.date(entry.date)}', style: const TextStyle(fontSize: 11)),
+                            Text(
+                              '${entry.reference} • ${AppFormatters.date(entry.date)}',
+                              style: const TextStyle(fontSize: 11),
+                            ),
                             if (entry.notes.isNotEmpty)
-                              Text(entry.notes, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                              Text(
+                                entry.notes,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
                             Text(
                               'Balance After: ${AppFormatters.currency(entry.balanceAfter)}',
-                              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.textTertiary),
+                              style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textTertiary,
+                              ),
                             ),
                           ],
                         ),
@@ -186,4 +266,3 @@ class SupplierProfileLedgerScreen extends StatelessWidget {
     );
   }
 }
-

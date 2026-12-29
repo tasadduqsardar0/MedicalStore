@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../data/models/sale_model.dart';
-import '../../providers/billing_provider.dart';
-import '../../providers/inventory_provider.dart';
+import '../../viewmodels/billing_view_model.dart';
+import '../../viewmodels/inventory_view_model.dart';
 
 class ReturnConfirmationRefundScreen extends StatefulWidget {
   final Map<String, dynamic> returnData;
@@ -12,16 +13,18 @@ class ReturnConfirmationRefundScreen extends StatefulWidget {
   const ReturnConfirmationRefundScreen({super.key, required this.returnData});
 
   @override
-  State<ReturnConfirmationRefundScreen> createState() => _ReturnConfirmationRefundScreenState();
+  State<ReturnConfirmationRefundScreen> createState() =>
+      _ReturnConfirmationRefundScreenState();
 }
 
-class _ReturnConfirmationRefundScreenState extends State<ReturnConfirmationRefundScreen> {
+class _ReturnConfirmationRefundScreenState
+    extends State<ReturnConfirmationRefundScreen> {
   String _refundMethod = 'Cash Refund';
   bool _restockItems = true;
 
   void _finalizeReturn() {
-    final billing = Provider.of<BillingProvider>(context, listen: false);
-    final inventory = Provider.of<InventoryProvider>(context, listen: false);
+    final billing = Provider.of<BillingViewModel>(context, listen: false);
+    final inventory = Provider.of<InventoryViewModel>(context, listen: false);
 
     billing.processReturn(
       invoiceNumber: widget.returnData['invoiceNumber'] as String,
@@ -30,7 +33,7 @@ class _ReturnConfirmationRefundScreenState extends State<ReturnConfirmationRefun
       totalRefund: widget.returnData['totalRefund'] as double,
       reason: widget.returnData['reason'] as String,
       refundMethod: _refundMethod,
-      inventoryProvider: inventory,
+      inventoryViewModel: inventory,
     );
 
     showDialog(
@@ -51,7 +54,11 @@ class _ReturnConfirmationRefundScreenState extends State<ReturnConfirmationRefun
           ElevatedButton(
             onPressed: () {
               Navigator.pop(ctx);
-              Navigator.pushNamedAndRemoveUntil(context, '/main', (route) => false);
+              Navigator.pushNamedAndRemoveUntil(
+                context,
+                '/main',
+                (route) => false,
+              );
             },
             child: const Text('Back to Home'),
           ),
@@ -70,9 +77,7 @@ class _ReturnConfirmationRefundScreenState extends State<ReturnConfirmationRefun
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Confirm Return & Refund'),
-      ),
+      appBar: AppBar(title: const Text('Confirm Return & Refund')),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -85,12 +90,36 @@ class _ReturnConfirmationRefundScreenState extends State<ReturnConfirmationRefun
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Original Invoice: $invoiceNumber', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                      Text('Customer: $customerName', style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                      Text('Reason: $reason', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      Text(
+                        'Original Invoice: $invoiceNumber',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                      Text(
+                        'Customer: $customerName',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      Text(
+                        'Reason: $reason',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
                       const Divider(height: 20),
 
-                      const Text('Items Returned:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                      const Text(
+                        'Items Returned:',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       ...items.map((item) {
                         return Padding(
@@ -98,8 +127,15 @@ class _ReturnConfirmationRefundScreenState extends State<ReturnConfirmationRefun
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text('${item.returnQuantity}x ${item.medicineName} (${item.isLoose ? "Loose" : "Pack"})'),
-                              Text(AppFormatters.currency(item.refundAmount), style: const TextStyle(fontWeight: FontWeight.w600)),
+                              Text(
+                                '${item.returnQuantity}x ${item.medicineName} (${item.isLoose ? "Loose" : "Pack"})',
+                              ),
+                              Text(
+                                AppFormatters.currency(item.refundAmount),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ],
                           ),
                         );
@@ -109,10 +145,20 @@ class _ReturnConfirmationRefundScreenState extends State<ReturnConfirmationRefun
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Total Refund Payable:', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                          const Text(
+                            'Total Refund Payable:',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                           Text(
                             AppFormatters.currency(totalRefund),
-                            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.danger),
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.danger,
+                            ),
                           ),
                         ],
                       ),
@@ -129,7 +175,13 @@ class _ReturnConfirmationRefundScreenState extends State<ReturnConfirmationRefun
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Refund Method', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                      const Text(
+                        'Refund Method',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       RadioGroup<String>(
                         groupValue: _refundMethod,
@@ -152,7 +204,9 @@ class _ReturnConfirmationRefundScreenState extends State<ReturnConfirmationRefun
                       const Divider(),
                       SwitchListTile(
                         title: const Text('Restock Returned Items'),
-                        subtitle: const Text('Return non-damaged medicines to shelf stock'),
+                        subtitle: const Text(
+                          'Return non-damaged medicines to shelf stock',
+                        ),
                         value: _restockItems,
                         onChanged: (val) => setState(() => _restockItems = val),
                       ),
@@ -178,4 +232,3 @@ class _ReturnConfirmationRefundScreenState extends State<ReturnConfirmationRefun
     );
   }
 }
-

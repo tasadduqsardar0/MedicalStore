@@ -79,7 +79,8 @@ class MockPrescriptionRepository implements PrescriptionRepository {
   }
 
   @override
-  List<ControlledDrugEntry> getControlledEntries() => List.unmodifiable(_controlled);
+  List<ControlledDrugEntry> getControlledEntries() =>
+      List.unmodifiable(_controlled);
 
   @override
   void addControlledEntry(ControlledDrugEntry entry) {
@@ -104,4 +105,3 @@ class MockPrescriptionRepository implements PrescriptionRepository {
     _controlled.clear();
   }
 }
-

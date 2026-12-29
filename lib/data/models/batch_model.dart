@@ -1,3 +1,5 @@
+import '../firebase/firestore_collections.dart';
+
 class Batch {
   final String id;
   final String medicineId;
@@ -32,5 +34,26 @@ class Batch {
       purchasePrice: purchasePrice ?? this.purchasePrice,
     );
   }
-}
 
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'medicineId': medicineId,
+      'batchNumber': batchNumber,
+      'expiryDate': FirestoreParsers.toTimestamp(expiryDate),
+      'quantityUnits': quantityUnits,
+      'purchasePrice': purchasePrice,
+    };
+  }
+
+  factory Batch.fromMap(Map<String, dynamic> map, {String? id}) {
+    return Batch(
+      id: id ?? map['id']?.toString() ?? '',
+      medicineId: map['medicineId']?.toString() ?? '',
+      batchNumber: map['batchNumber']?.toString() ?? '',
+      expiryDate: FirestoreParsers.parseDate(map['expiryDate']),
+      quantityUnits: FirestoreParsers.parseInt(map['quantityUnits']),
+      purchasePrice: FirestoreParsers.parseDouble(map['purchasePrice']),
+    );
+  }
+}

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
-import '../../providers/inventory_provider.dart';
-import '../../providers/settings_provider.dart';
+import '../../viewmodels/inventory_view_model.dart';
+import '../../viewmodels/settings_view_model.dart';
 
 class StockHomeScreen extends StatelessWidget {
   final VoidCallback? onOpenDrawer;
@@ -11,8 +12,8 @@ class StockHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final inventory = context.watch<InventoryProvider>();
-    final settings = context.watch<SettingsProvider>().settings;
+    final inventory = context.watch<InventoryViewModel>();
+    final settings = context.watch<SettingsViewModel>().settings;
     final medicines = inventory.allMedicines;
     final lowStockCount = inventory.lowStockMedicines.length;
     final nearExpiryCount = inventory.nearExpiryBatches.length;
@@ -83,7 +84,8 @@ class StockHomeScreen extends StatelessWidget {
                   subtitle: 'Within ${settings.nearExpiryDays} days',
                   icon: Icons.schedule,
                   color: AppColors.warning,
-                  onTap: () => Navigator.pushNamed(context, '/expiry', arguments: 0),
+                  onTap: () =>
+                      Navigator.pushNamed(context, '/expiry', arguments: 0),
                 ),
               ),
               const SizedBox(width: 12),
@@ -94,7 +96,8 @@ class StockHomeScreen extends StatelessWidget {
                   subtitle: 'Never sellable',
                   icon: Icons.cancel_outlined,
                   color: AppColors.danger,
-                  onTap: () => Navigator.pushNamed(context, '/expiry', arguments: 1),
+                  onTap: () =>
+                      Navigator.pushNamed(context, '/expiry', arguments: 1),
                 ),
               ),
             ],
@@ -148,7 +151,9 @@ class StockHomeScreen extends StatelessWidget {
             icon: Icons.hourglass_bottom_outlined,
             title: 'Expiry Tracking',
             subtitle: 'Near expiry batches and expired stock quarantine',
-            badge: (nearExpiryCount + expiredCount) > 0 ? '${nearExpiryCount + expiredCount}' : null,
+            badge: (nearExpiryCount + expiredCount) > 0
+                ? '${nearExpiryCount + expiredCount}'
+                : null,
             badgeColor: AppColors.danger,
             onTap: () => Navigator.pushNamed(context, '/expiry'),
           ),
@@ -299,7 +304,9 @@ class _ModuleTile extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: (badgeColor ?? AppColors.primary).withValues(alpha: 0.15),
+                  color: (badgeColor ?? AppColors.primary).withValues(
+                    alpha: 0.15,
+                  ),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -318,10 +325,13 @@ class _ModuleTile extends StatelessWidget {
           subtitle,
           style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
         ),
-        trailing: const Icon(Icons.chevron_right, size: 20, color: AppColors.textTertiary),
+        trailing: const Icon(
+          Icons.chevron_right,
+          size: 20,
+          color: AppColors.textTertiary,
+        ),
         onTap: onTap,
       ),
     );
   }
 }
-

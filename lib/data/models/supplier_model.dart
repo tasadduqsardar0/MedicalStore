@@ -1,3 +1,5 @@
+import '../firebase/firestore_collections.dart';
+
 class Supplier {
   final String id;
   final String companyName;
@@ -36,6 +38,28 @@ class Supplier {
       balancePayable: balancePayable ?? this.balancePayable,
     );
   }
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'companyName': companyName,
+    'contactPerson': contactPerson,
+    'phone': phone,
+    'email': email,
+    'address': address,
+    'balancePayable': balancePayable,
+  };
+
+  factory Supplier.fromMap(Map<String, dynamic> map, {String? id}) {
+    return Supplier(
+      id: id ?? map['id']?.toString() ?? '',
+      companyName: map['companyName']?.toString() ?? '',
+      contactPerson: map['contactPerson']?.toString() ?? '',
+      phone: map['phone']?.toString() ?? '',
+      email: map['email']?.toString() ?? '',
+      address: map['address']?.toString() ?? '',
+      balancePayable: FirestoreParsers.parseDouble(map['balancePayable']),
+    );
+  }
 }
 
 enum SupplierLedgerType {
@@ -67,5 +91,32 @@ class SupplierLedgerEntry {
     this.notes = '',
     required this.balanceAfter,
   });
-}
 
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'supplierId': supplierId,
+    'type': type.name,
+    'amount': amount,
+    'date': FirestoreParsers.toTimestamp(date),
+    'reference': reference,
+    'notes': notes,
+    'balanceAfter': balanceAfter,
+  };
+
+  factory SupplierLedgerEntry.fromMap(Map<String, dynamic> map, {String? id}) {
+    return SupplierLedgerEntry(
+      id: id ?? map['id']?.toString() ?? '',
+      supplierId: map['supplierId']?.toString() ?? '',
+      type: FirestoreParsers.parseEnum(
+        SupplierLedgerType.values,
+        map['type'],
+        SupplierLedgerType.goodsReceived,
+      ),
+      amount: FirestoreParsers.parseDouble(map['amount']),
+      date: FirestoreParsers.parseDate(map['date']),
+      reference: map['reference']?.toString() ?? '',
+      notes: map['notes']?.toString() ?? '',
+      balanceAfter: FirestoreParsers.parseDouble(map['balanceAfter']),
+    );
+  }
+}

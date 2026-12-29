@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../core/stock_rules.dart';
 import '../../widgets/alert_chip.dart';
 import '../../widgets/empty_state.dart';
 import '../../data/models/batch_model.dart';
-import '../../providers/inventory_provider.dart';
-import '../../providers/auth_provider.dart';
+import '../../viewmodels/inventory_view_model.dart';
+import '../../viewmodels/auth_view_model.dart';
 
 class ExpiryScreen extends StatefulWidget {
   final int initialTabIndex;
@@ -18,13 +19,18 @@ class ExpiryScreen extends StatefulWidget {
   State<ExpiryScreen> createState() => _ExpiryScreenState();
 }
 
-class _ExpiryScreenState extends State<ExpiryScreen> with SingleTickerProviderStateMixin {
+class _ExpiryScreenState extends State<ExpiryScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this, initialIndex: widget.initialTabIndex);
+    _tabController = TabController(
+      length: 2,
+      vsync: this,
+      initialIndex: widget.initialTabIndex,
+    );
   }
 
   @override
@@ -35,8 +41,8 @@ class _ExpiryScreenState extends State<ExpiryScreen> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
-    final inventory = context.watch<InventoryProvider>();
-    final auth = context.watch<AuthProvider>();
+    final inventory = context.watch<InventoryViewModel>();
+    final auth = context.watch<AuthViewModel>();
     final isOwner = auth.isOwner;
 
     final nearExpiryBatches = inventory.nearExpiryBatches;
@@ -60,7 +66,12 @@ class _ExpiryScreenState extends State<ExpiryScreen> with SingleTickerProviderSt
       body: TabBarView(
         controller: _tabController,
         children: [
-          _buildBatchList(nearExpiryBatches, inventory, isOwner, isExpired: false),
+          _buildBatchList(
+            nearExpiryBatches,
+            inventory,
+            isOwner,
+            isExpired: false,
+          ),
           _buildBatchList(expiredBatches, inventory, isOwner, isExpired: true),
         ],
       ),
@@ -69,7 +80,7 @@ class _ExpiryScreenState extends State<ExpiryScreen> with SingleTickerProviderSt
 
   Widget _buildBatchList(
     List<Batch> batches,
-    InventoryProvider inventory,
+    InventoryViewModel inventory,
     bool isOwner, {
     required bool isExpired,
   }) {
@@ -109,16 +120,27 @@ class _ExpiryScreenState extends State<ExpiryScreen> with SingleTickerProviderSt
                         children: [
                           Text(
                             med?.name ?? 'Medicine',
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
                           ),
                           Text(
                             'Batch: ${batch.batchNumber}',
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
                         ],
                       ),
                     ),
-                    AlertChip.fromStatus(isExpired ? StockStatus.expiredStock : StockStatus.nearExpiry),
+                    AlertChip.fromStatus(
+                      isExpired
+                          ? StockStatus.expiredStock
+                          : StockStatus.nearExpiry,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -135,7 +157,10 @@ class _ExpiryScreenState extends State<ExpiryScreen> with SingleTickerProviderSt
                     ),
                     Text(
                       '$packs packs ${loose > 0 ? '+ $loose loose' : ''}',
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ],
                 ),
@@ -151,9 +176,18 @@ class _ExpiryScreenState extends State<ExpiryScreen> with SingleTickerProviderSt
                   children: [
                     Expanded(
                       child: OutlinedButton.icon(
-                        icon: const Icon(Icons.delete_outline, size: 16, color: AppColors.danger),
-                        label: const Text('Dispose Stock', style: TextStyle(color: AppColors.danger)),
-                        style: OutlinedButton.styleFrom(side: const BorderSide(color: AppColors.danger)),
+                        icon: const Icon(
+                          Icons.delete_outline,
+                          size: 16,
+                          color: AppColors.danger,
+                        ),
+                        label: const Text(
+                          'Dispose Stock',
+                          style: TextStyle(color: AppColors.danger),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: AppColors.danger),
+                        ),
                         onPressed: () {
                           Navigator.pushNamed(context, '/disposal');
                         },
@@ -181,4 +215,3 @@ class _ExpiryScreenState extends State<ExpiryScreen> with SingleTickerProviderSt
     );
   }
 }
-

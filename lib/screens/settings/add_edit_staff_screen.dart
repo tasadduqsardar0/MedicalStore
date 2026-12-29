@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/validators.dart';
 import '../../core/role_guard.dart';
 import '../../data/models/user_model.dart';
 import '../../widgets/app_text_field.dart';
-import '../../providers/settings_provider.dart';
+import '../../viewmodels/settings_view_model.dart';
 
 class AddEditStaffScreen extends StatefulWidget {
   final String? staffId;
@@ -29,8 +30,10 @@ class _AddEditStaffScreenState extends State<AddEditStaffScreen> {
   void initState() {
     super.initState();
     if (widget.staffId != null) {
-      final settings = Provider.of<SettingsProvider>(context, listen: false);
-      final staff = settings.staffList.firstWhere((u) => u.id == widget.staffId);
+      final settings = context.read<SettingsViewModel>();
+      final staff = settings.staffList.firstWhere(
+        (u) => u.id == widget.staffId,
+      );
       _nameController.text = staff.name;
       _usernameController.text = staff.username;
       _passwordController.text = staff.password;
@@ -51,31 +54,39 @@ class _AddEditStaffScreenState extends State<AddEditStaffScreen> {
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    final settings = Provider.of<SettingsProvider>(context, listen: false);
+    final settings = context.read<SettingsViewModel>();
     final isEditing = widget.staffId != null;
 
-    final user = User(
-      id: isEditing ? widget.staffId! : 'staff-${DateTime.now().millisecondsSinceEpoch}',
-      name: _nameController.text.trim(),
-      username: _usernameController.text.trim().toLowerCase(),
-      password: _passwordController.text.trim(),
+    final saved = settings.saveStaff(
+      existingStaffId: widget.staffId,
+      name: _nameController.text,
+      username: _usernameController.text,
+      password: _passwordController.text,
       role: _role,
-      phone: _phoneController.text.trim(),
+      phone: _phoneController.text,
       isActive: _isActive,
     );
 
-    if (isEditing) {
-      settings.updateStaff(user);
+    if (!saved) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Staff member updated'), backgroundColor: AppColors.success),
+        SnackBar(
+          content: Text(
+            settings.errorMessage ?? 'Unable to save staff account',
+          ),
+          backgroundColor: AppColors.danger,
+        ),
       );
-    } else {
-      settings.addStaff(user);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Staff account created'), backgroundColor: AppColors.success),
-      );
+      return;
     }
 
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          isEditing ? 'Staff member updated' : 'Staff account created',
+        ),
+        backgroundColor: AppColors.success,
+      ),
+    );
     Navigator.pop(context);
   }
 
@@ -101,7 +112,8 @@ class _AddEditStaffScreenState extends State<AddEditStaffScreen> {
                     controller: _nameController,
                     label: 'Staff Full Name *',
                     hint: 'e.g. Ali Raza',
-                    validator: (v) => AppValidators.requiredField(v, 'Enter staff name'),
+                    validator: (v) =>
+                        AppValidators.requiredField(v, 'Enter staff name'),
                   ),
                   const SizedBox(height: 14),
 
@@ -110,7 +122,8 @@ class _AddEditStaffScreenState extends State<AddEditStaffScreen> {
                     label: 'Login Username *',
                     hint: 'e.g. ali',
                     readOnly: isEditing,
-                    validator: (v) => AppValidators.requiredField(v, 'Enter login username'),
+                    validator: (v) =>
+                        AppValidators.requiredField(v, 'Enter login username'),
                   ),
                   const SizedBox(height: 14),
 
@@ -133,14 +146,26 @@ class _AddEditStaffScreenState extends State<AddEditStaffScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Role Permissions *', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                      const Text(
+                        'Role Permissions *',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
                       const SizedBox(height: 6),
                       DropdownButtonFormField<UserRole>(
                         key: ValueKey(_role),
                         initialValue: _role,
                         items: const [
-                          DropdownMenuItem(value: UserRole.staff, child: Text('Staff (Billing & Stock Counter)')),
-                          DropdownMenuItem(value: UserRole.owner, child: Text('Owner (Full Administrator)')),
+                          DropdownMenuItem(
+                            value: UserRole.staff,
+                            child: Text('Staff (Billing & Stock Counter)'),
+                          ),
+                          DropdownMenuItem(
+                            value: UserRole.owner,
+                            child: Text('Owner (Full Administrator)'),
+                          ),
                         ],
                         onChanged: (val) {
                           if (val != null) setState(() => _role = val);
@@ -151,14 +176,23 @@ class _AddEditStaffScreenState extends State<AddEditStaffScreen> {
                   const SizedBox(height: 14),
 
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.surface,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: AppColors.border),
                     ),
                     child: SwitchListTile(
-                      title: const Text('Account Enabled / Active', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                      title: const Text(
+                        'Account Enabled / Active',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                       value: _isActive,
                       activeThumbColor: AppColors.primary,
                       contentPadding: EdgeInsets.zero,
@@ -169,7 +203,9 @@ class _AddEditStaffScreenState extends State<AddEditStaffScreen> {
 
                   ElevatedButton(
                     onPressed: _submit,
-                    child: Text(isEditing ? 'Save Staff Changes' : 'Create Staff Member'),
+                    child: Text(
+                      isEditing ? 'Save Staff Changes' : 'Create Staff Member',
+                    ),
                   ),
                 ],
               ),
@@ -180,4 +216,3 @@ class _AddEditStaffScreenState extends State<AddEditStaffScreen> {
     );
   }
 }
-

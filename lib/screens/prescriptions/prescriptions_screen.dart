@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../data/models/prescription_model.dart';
 import '../../widgets/empty_state.dart';
-import '../../providers/prescription_provider.dart';
-import '../../providers/inventory_provider.dart';
+import '../../viewmodels/prescription_view_model.dart';
+import '../../viewmodels/inventory_view_model.dart';
 
 class PrescriptionsScreen extends StatefulWidget {
   const PrescriptionsScreen({super.key});
@@ -16,14 +17,21 @@ class PrescriptionsScreen extends StatefulWidget {
 
 class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
   void _showAddPrescriptionDialog(BuildContext context) {
-    final prescriptionProvider = Provider.of<PrescriptionProvider>(context, listen: false);
-    final inventory = Provider.of<InventoryProvider>(context, listen: false);
+    final prescriptionProvider = Provider.of<PrescriptionViewModel>(
+      context,
+      listen: false,
+    );
+    final inventory = Provider.of<InventoryViewModel>(context, listen: false);
 
     final patientController = TextEditingController();
     final ageController = TextEditingController(text: '45');
     String gender = 'Male';
-    String? selectedDoctorId = prescriptionProvider.doctors.isNotEmpty ? prescriptionProvider.doctors.first.id : null;
-    final instructionsController = TextEditingController(text: 'Take medicines after meals.');
+    String? selectedDoctorId = prescriptionProvider.doctors.isNotEmpty
+        ? prescriptionProvider.doctors.first.id
+        : null;
+    final instructionsController = TextEditingController(
+      text: 'Take medicines after meals.',
+    );
 
     String? selectedMedId;
     final dosageController = TextEditingController(text: '1 tab twice daily');
@@ -40,7 +48,12 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
           builder: (context, setModalState) {
             return Container(
               height: MediaQuery.of(context).size.height * 0.88,
-              padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 20),
+              padding: EdgeInsets.fromLTRB(
+                20,
+                20,
+                20,
+                MediaQuery.of(context).viewInsets.bottom + 20,
+              ),
               decoration: const BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -50,8 +63,17 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Add Prescription (Rx)', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                      IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(ctx)),
+                      const Text(
+                        'Add Prescription (Rx)',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () => Navigator.pop(ctx),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -63,7 +85,10 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
                         flex: 3,
                         child: TextField(
                           controller: patientController,
-                          decoration: const InputDecoration(labelText: 'Patient Name *', hintText: 'e.g. Aslam Ali'),
+                          decoration: const InputDecoration(
+                            labelText: 'Patient Name *',
+                            hintText: 'e.g. Aslam Ali',
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -81,8 +106,14 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
                         child: DropdownButtonFormField<String>(
                           key: ValueKey('gen_$gender'),
                           initialValue: gender,
-                          items: ['Male', 'Female', 'Child'].map((g) => DropdownMenuItem(value: g, child: Text(g))).toList(),
-                          onChanged: (val) => setModalState(() => gender = val!),
+                          items: ['Male', 'Female', 'Child']
+                              .map(
+                                (g) =>
+                                    DropdownMenuItem(value: g, child: Text(g)),
+                              )
+                              .toList(),
+                          onChanged: (val) =>
+                              setModalState(() => gender = val!),
                         ),
                       ),
                     ],
@@ -95,15 +126,22 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
                     initialValue: selectedDoctorId,
                     hint: const Text('Select Prescribing Doctor *'),
                     items: prescriptionProvider.doctors.map((d) {
-                      return DropdownMenuItem(value: d.id, child: Text('${d.name} (${d.clinicHospital})'));
+                      return DropdownMenuItem(
+                        value: d.id,
+                        child: Text('${d.name} (${d.clinicHospital})'),
+                      );
                     }).toList(),
-                    onChanged: (val) => setModalState(() => selectedDoctorId = val),
+                    onChanged: (val) =>
+                        setModalState(() => selectedDoctorId = val),
                   ),
                   const SizedBox(height: 12),
 
                   TextField(
                     controller: instructionsController,
-                    decoration: const InputDecoration(labelText: 'Doctor Instructions / Notes', hintText: 'Dietary or dosage advice'),
+                    decoration: const InputDecoration(
+                      labelText: 'Doctor Instructions / Notes',
+                      hintText: 'Dietary or dosage advice',
+                    ),
                   ),
                   const SizedBox(height: 16),
 
@@ -117,14 +155,28 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Prescribed Medicine', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                        const Text(
+                          'Prescribed Medicine',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                        ),
                         const SizedBox(height: 8),
                         DropdownButtonFormField<String>(
                           key: ValueKey('med_$selectedMedId'),
                           initialValue: selectedMedId,
                           hint: const Text('Choose medicine...'),
-                          items: inventory.allMedicines.map((m) => DropdownMenuItem(value: m.id, child: Text(m.name))).toList(),
-                          onChanged: (val) => setModalState(() => selectedMedId = val),
+                          items: inventory.allMedicines
+                              .map(
+                                (m) => DropdownMenuItem(
+                                  value: m.id,
+                                  child: Text(m.name),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (val) =>
+                              setModalState(() => selectedMedId = val),
                         ),
                         const SizedBox(height: 8),
                         Row(
@@ -133,7 +185,10 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
                               flex: 3,
                               child: TextField(
                                 controller: dosageController,
-                                decoration: const InputDecoration(labelText: 'Dosage', hintText: '1-0-1'),
+                                decoration: const InputDecoration(
+                                  labelText: 'Dosage',
+                                  hintText: '1-0-1',
+                                ),
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -142,7 +197,10 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
                               child: TextField(
                                 controller: durationController,
                                 keyboardType: TextInputType.number,
-                                decoration: const InputDecoration(labelText: 'Days', hintText: '5'),
+                                decoration: const InputDecoration(
+                                  labelText: 'Days',
+                                  hintText: '5',
+                                ),
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -151,7 +209,10 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
                               child: TextField(
                                 controller: quantityController,
                                 keyboardType: TextInputType.number,
-                                decoration: const InputDecoration(labelText: 'Units', hintText: '10'),
+                                decoration: const InputDecoration(
+                                  labelText: 'Units',
+                                  hintText: '10',
+                                ),
                               ),
                             ),
                           ],
@@ -162,15 +223,21 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
                           label: const Text('Add Medicine Line'),
                           onPressed: () {
                             if (selectedMedId == null) return;
-                            final med = inventory.getMedicineById(selectedMedId!);
+                            final med = inventory.getMedicineById(
+                              selectedMedId!,
+                            );
                             setModalState(() {
                               items.add(
                                 PrescriptionMedicineItem(
                                   medicineId: selectedMedId!,
                                   medicineName: med?.name ?? 'Medicine',
                                   dosage: dosageController.text,
-                                  durationDays: int.tryParse(durationController.text) ?? 5,
-                                  quantity: int.tryParse(quantityController.text) ?? 10,
+                                  durationDays:
+                                      int.tryParse(durationController.text) ??
+                                      5,
+                                  quantity:
+                                      int.tryParse(quantityController.text) ??
+                                      10,
                                 ),
                               );
                               selectedMedId = null;
@@ -183,23 +250,43 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
                   const SizedBox(height: 14),
 
                   if (items.isNotEmpty) ...[
-                    const Text('Medicines in this Rx:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                    const Text(
+                      'Medicines in this Rx:',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
                     const SizedBox(height: 6),
-                    ...items.map((i) => Text('• ${i.medicineName} (${i.dosage}, ${i.durationDays} days) - ${i.quantity} units')),
+                    ...items.map(
+                      (i) => Text(
+                        '• ${i.medicineName} (${i.dosage}, ${i.durationDays} days) - ${i.quantity} units',
+                      ),
+                    ),
                     const SizedBox(height: 16),
                   ],
 
                   ElevatedButton(
                     onPressed: () {
-                      if (patientController.text.trim().isEmpty || selectedDoctorId == null || items.isEmpty) {
+                      if (patientController.text.trim().isEmpty ||
+                          selectedDoctorId == null ||
+                          items.isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Please enter patient, doctor and at least 1 medicine'), backgroundColor: AppColors.danger),
+                          const SnackBar(
+                            content: Text(
+                              'Please enter patient, doctor and at least 1 medicine',
+                            ),
+                            backgroundColor: AppColors.danger,
+                          ),
                         );
                         return;
                       }
 
-                      final doctor = prescriptionProvider.getDoctorById(selectedDoctorId!);
-                      final rxNum = 'RX-${5000 + prescriptionProvider.nextRxSuffix}';
+                      final doctor = prescriptionProvider.getDoctorById(
+                        selectedDoctorId!,
+                      );
+                      final rxNum =
+                          'RX-${5000 + prescriptionProvider.nextRxSuffix}';
 
                       prescriptionProvider.addPrescription(
                         Prescription(
@@ -218,7 +305,10 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
 
                       Navigator.pop(ctx);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Prescription $rxNum saved'), backgroundColor: AppColors.success),
+                        SnackBar(
+                          content: Text('Prescription $rxNum saved'),
+                          backgroundColor: AppColors.success,
+                        ),
                       );
                     },
                     child: const Text('Save Prescription'),
@@ -234,7 +324,7 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final prescriptionProvider = context.watch<PrescriptionProvider>();
+    final prescriptionProvider = context.watch<PrescriptionViewModel>();
     final prescriptions = prescriptionProvider.prescriptions;
 
     return Scaffold(
@@ -287,20 +377,33 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
                           children: [
                             Text(
                               rx.rxNumber,
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.primaryDark),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                                color: AppColors.primaryDark,
+                              ),
                             ),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
                               decoration: BoxDecoration(
-                                color: rx.isDispensed ? AppColors.successLight : AppColors.warningLight,
+                                color: rx.isDispensed
+                                    ? AppColors.successLight
+                                    : AppColors.warningLight,
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
-                                rx.isDispensed ? 'Dispensed' : 'Pending Dispense',
+                                rx.isDispensed
+                                    ? 'Dispensed'
+                                    : 'Pending Dispense',
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
-                                  color: rx.isDispensed ? AppColors.success : AppColors.warning,
+                                  color: rx.isDispensed
+                                      ? AppColors.success
+                                      : AppColors.warning,
                                 ),
                               ),
                             ),
@@ -309,27 +412,59 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
                         const SizedBox(height: 6),
                         Text(
                           '${rx.patientName} (${rx.patientAge}y, ${rx.patientGender})',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
                         ),
                         Text(
                           'Prescribed by: ${rx.doctorName} • ${AppFormatters.date(rx.date)}',
-                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                         if (rx.instructions.isNotEmpty)
-                          Text('Advice: ${rx.instructions}', style: const TextStyle(fontSize: 11, color: AppColors.textTertiary)),
+                          Text(
+                            'Advice: ${rx.instructions}',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textTertiary,
+                            ),
+                          ),
                         const Divider(height: 18),
 
-                        const Text('Medicines:', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                        const Text(
+                          'Medicines:',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                        ),
                         const SizedBox(height: 4),
                         ...rx.medicines.map((m) {
                           return Padding(
                             padding: const EdgeInsets.symmetric(vertical: 2.0),
                             child: Row(
                               children: [
-                                const Icon(Icons.circle, size: 6, color: AppColors.primary),
+                                const Icon(
+                                  Icons.circle,
+                                  size: 6,
+                                  color: AppColors.primary,
+                                ),
                                 const SizedBox(width: 8),
-                                Expanded(child: Text('${m.medicineName} • ${m.dosage} (${m.durationDays} days)')),
-                                Text('${m.quantity} units', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                                Expanded(
+                                  child: Text(
+                                    '${m.medicineName} • ${m.dosage} (${m.durationDays} days)',
+                                  ),
+                                ),
+                                Text(
+                                  '${m.quantity} units',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                  ),
+                                ),
                               ],
                             ),
                           );
@@ -356,4 +491,3 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
     );
   }
 }
-

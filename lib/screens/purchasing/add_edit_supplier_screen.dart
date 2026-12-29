@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/validators.dart';
 import '../../core/role_guard.dart';
 import '../../data/models/supplier_model.dart';
 import '../../widgets/app_text_field.dart';
-import '../../providers/supplier_provider.dart';
+import '../../viewmodels/supplier_view_model.dart';
 
 class AddEditSupplierScreen extends StatefulWidget {
   final String? supplierId;
@@ -28,7 +29,10 @@ class _AddEditSupplierScreenState extends State<AddEditSupplierScreen> {
   void initState() {
     super.initState();
     if (widget.supplierId != null) {
-      final supplierProvider = Provider.of<SupplierProvider>(context, listen: false);
+      final supplierProvider = Provider.of<SupplierViewModel>(
+        context,
+        listen: false,
+      );
       final sup = supplierProvider.getSupplierById(widget.supplierId!);
       if (sup != null) {
         _companyController.text = sup.companyName;
@@ -52,11 +56,16 @@ class _AddEditSupplierScreenState extends State<AddEditSupplierScreen> {
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    final supplierProvider = Provider.of<SupplierProvider>(context, listen: false);
+    final supplierProvider = Provider.of<SupplierViewModel>(
+      context,
+      listen: false,
+    );
     final isEditing = widget.supplierId != null;
 
     final sup = Supplier(
-      id: isEditing ? widget.supplierId! : 'sup-${DateTime.now().millisecondsSinceEpoch}',
+      id: isEditing
+          ? widget.supplierId!
+          : 'sup-${DateTime.now().millisecondsSinceEpoch}',
       companyName: _companyController.text.trim(),
       contactPerson: _contactPersonController.text.trim(),
       phone: _phoneController.text.trim(),
@@ -67,12 +76,18 @@ class _AddEditSupplierScreenState extends State<AddEditSupplierScreen> {
     if (isEditing) {
       supplierProvider.updateSupplier(sup);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Supplier updated'), backgroundColor: AppColors.success),
+        const SnackBar(
+          content: Text('Supplier updated'),
+          backgroundColor: AppColors.success,
+        ),
       );
     } else {
       supplierProvider.addSupplier(sup);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Supplier added'), backgroundColor: AppColors.success),
+        const SnackBar(
+          content: Text('Supplier added'),
+          backgroundColor: AppColors.success,
+        ),
       );
     }
 
@@ -101,7 +116,8 @@ class _AddEditSupplierScreenState extends State<AddEditSupplierScreen> {
                     controller: _companyController,
                     label: 'Company / Agency Name *',
                     hint: 'e.g. GSK Distribution Lahore',
-                    validator: (v) => AppValidators.requiredField(v, 'Enter company name'),
+                    validator: (v) =>
+                        AppValidators.requiredField(v, 'Enter company name'),
                   ),
                   const SizedBox(height: 14),
 
@@ -109,7 +125,10 @@ class _AddEditSupplierScreenState extends State<AddEditSupplierScreen> {
                     controller: _contactPersonController,
                     label: 'Contact Person / Agent *',
                     hint: 'e.g. Khurram Shehzad',
-                    validator: (v) => AppValidators.requiredField(v, 'Enter contact person name'),
+                    validator: (v) => AppValidators.requiredField(
+                      v,
+                      'Enter contact person name',
+                    ),
                   ),
                   const SizedBox(height: 14),
 
@@ -118,7 +137,8 @@ class _AddEditSupplierScreenState extends State<AddEditSupplierScreen> {
                     label: 'Contact Phone Number *',
                     hint: 'e.g. 0300-1234567',
                     keyboardType: TextInputType.phone,
-                    validator: (v) => AppValidators.requiredField(v, 'Enter phone number'),
+                    validator: (v) =>
+                        AppValidators.requiredField(v, 'Enter phone number'),
                   ),
                   const SizedBox(height: 14),
 
@@ -140,7 +160,9 @@ class _AddEditSupplierScreenState extends State<AddEditSupplierScreen> {
 
                   ElevatedButton(
                     onPressed: _submit,
-                    child: Text(isEditing ? 'Save Supplier' : 'Register Supplier'),
+                    child: Text(
+                      isEditing ? 'Save Supplier' : 'Register Supplier',
+                    ),
                   ),
                 ],
               ),
@@ -151,4 +173,3 @@ class _AddEditSupplierScreenState extends State<AddEditSupplierScreen> {
     );
   }
 }
-

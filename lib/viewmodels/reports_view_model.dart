@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'base_view_model.dart';
 
 enum ReportDateRange {
   today('Today'),
@@ -11,14 +11,15 @@ enum ReportDateRange {
   const ReportDateRange(this.label);
 }
 
-class ReportsProvider extends ChangeNotifier {
+/// ViewModel managing report date range filtering across owner analytics screens.
+class ReportsViewModel extends BaseViewModel {
   ReportDateRange _selectedRange = ReportDateRange.last7Days;
 
   ReportDateRange get selectedRange => _selectedRange;
 
   void setDateRange(ReportDateRange range) {
     _selectedRange = range;
-    notifyListeners();
+    notifyListenersSafely();
   }
 
   DateTime getStartDateForRange(ReportDateRange range) {
@@ -38,4 +39,3 @@ class ReportsProvider extends ChangeNotifier {
     }
   }
 }
-

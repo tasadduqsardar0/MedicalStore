@@ -1,10 +1,15 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
-import '../data/models/user_model.dart';
-import '../data/repositories/staff_repository.dart';
-import '../data/repositories/settings_repository.dart';
 
-class AuthProvider extends ChangeNotifier {
+import 'package:flutter/material.dart';
+
+import '../data/models/user_model.dart';
+import '../data/repositories/settings_repository.dart';
+import '../data/repositories/staff_repository.dart';
+import 'base_view_model.dart';
+
+/// ViewModel managing authentication, owner onboarding, recovery codes,
+/// role switching, and inactivity auto-logout.
+class AuthViewModel extends BaseViewModel {
   final StaffRepository _staffRepository;
   final SettingsRepository _settingsRepository;
 
@@ -13,11 +18,11 @@ class AuthProvider extends ChangeNotifier {
   String _latestRecoveryCode = '';
   Timer? _inactivityTimer;
 
-  AuthProvider({
+  AuthViewModel({
     required StaffRepository staffRepository,
     required SettingsRepository settingsRepository,
-  })  : _staffRepository = staffRepository,
-        _settingsRepository = settingsRepository;
+  }) : _staffRepository = staffRepository,
+       _settingsRepository = settingsRepository;
 
   User? get currentUser => _currentUser;
   bool get isAuthenticated => _currentUser != null;
@@ -26,22 +31,24 @@ class AuthProvider extends ChangeNotifier {
   bool get isOwner => effectiveRole == UserRole.owner;
   bool get isStaff => effectiveRole == UserRole.staff;
   String get latestRecoveryCode => _latestRecoveryCode;
-  bool get isFirstRunCompleted => _settingsRepository.getSettings().isFirstRunCompleted;
+  bool get isFirstRunCompleted =>
+      _settingsRepository.getSettings().isFirstRunCompleted;
 
   bool hasRole(UserRole role) {
     final activeRole = effectiveRole;
     if (activeRole == null) return false;
-    if (activeRole == UserRole.owner) return true; // Owner has all permissions
+    if (activeRole == UserRole.owner) return true;
     return activeRole == role;
   }
 
-  /// Initial setup for owner on first run
+  /// Initial setup for owner on first run (manages busy/error state in VM).
   Future<String> setupOwner({
     required String name,
     required String username,
     required String password,
     required String phone,
   }) async {
+    setBusy();
     final recoveryCode = _settingsRepository.generateRecoveryCode();
     final owner = User(
       id: 'owner-1',
@@ -67,12 +74,13 @@ class AuthProvider extends ChangeNotifier {
     );
 
     _resetInactivityTimer();
-    notifyListeners();
+    setSuccess();
     return recoveryCode;
   }
 
-  /// Authenticate with username and password
+  /// Authenticate with username and password (populates [errorMessage] on failure).
   bool login(String username, String password) {
+    setBusy();
     final cleanUsername = username.trim().toLowerCase();
     final user = _staffRepository.getUserByUsername(cleanUsername);
 
@@ -80,31 +88,34 @@ class AuthProvider extends ChangeNotifier {
       _currentUser = user;
       _previewRole = null;
       _resetInactivityTimer();
-      notifyListeners();
+      setSuccess();
       return true;
     }
+
+    setError('Invalid username or password. Please try again.');
     return false;
   }
 
-  /// Update password for logged-in user
+  /// Update password for logged-in user.
   bool changePassword(String currentPassword, String newPassword) {
     if (_currentUser == null || _currentUser!.password != currentPassword) {
+      setError('Current password is incorrect.');
       return false;
     }
     final updated = _currentUser!.copyWith(password: newPassword);
     _staffRepository.updateUser(updated);
     _currentUser = updated;
-    notifyListeners();
+    setSuccess();
     return true;
   }
 
-  /// Reset password using recovery code
-  /// Owner gets a NEW recovery code after every reset
+  /// Reset password using recovery code; generates a brand-new recovery code.
   String? resetPasswordWithRecoveryCode({
     required String username,
     required String recoveryCode,
     required String newPassword,
   }) {
+    setBusy();
     final cleanUsername = username.trim().toLowerCase();
     final user = _staffRepository.getUserByUsername(cleanUsername);
 
@@ -119,23 +130,27 @@ class AuthProvider extends ChangeNotifier {
       );
       _staffRepository.updateUser(updatedUser);
       _latestRecoveryCode = newCode;
-      notifyListeners();
+      setSuccess();
       return newCode;
     }
+
+    setError(
+      'Invalid username or recovery code. Please check and try again.',
+    );
     return null;
   }
 
-  /// Change role dynamically (Developer Tools for testing)
+  /// Change effective role dynamically (Developer Tools for testing).
   void switchRole(UserRole newRole) {
     if (isRealOwner) {
       _previewRole = newRole;
-      notifyListeners();
+      notifyListenersSafely();
     }
   }
 
   VoidCallback? onAutoLogout;
 
-  /// Reset user inactivity timer
+  /// Reset user inactivity timer.
   void userActivityDetected() {
     _resetInactivityTimer();
   }
@@ -155,7 +170,7 @@ class AuthProvider extends ChangeNotifier {
     _currentUser = null;
     _previewRole = null;
     _inactivityTimer?.cancel();
-    notifyListeners();
+    clearError();
   }
 
   @override
@@ -164,4 +179,3 @@ class AuthProvider extends ChangeNotifier {
     super.dispose();
   }
 }
-

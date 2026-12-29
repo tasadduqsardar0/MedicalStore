@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/validators.dart';
 import '../../widgets/app_text_field.dart';
-import '../../providers/auth_provider.dart';
+import '../../viewmodels/auth_view_model.dart';
 
 class FirstRunOwnerSetupScreen extends StatefulWidget {
   const FirstRunOwnerSetupScreen({super.key});
 
   @override
-  State<FirstRunOwnerSetupScreen> createState() => _FirstRunOwnerSetupScreenState();
+  State<FirstRunOwnerSetupScreen> createState() =>
+      _FirstRunOwnerSetupScreenState();
 }
 
 class _FirstRunOwnerSetupScreenState extends State<FirstRunOwnerSetupScreen> {
@@ -19,7 +21,6 @@ class _FirstRunOwnerSetupScreenState extends State<FirstRunOwnerSetupScreen> {
   final _phoneController = TextEditingController(text: '0300-1234567');
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -34,17 +35,13 @@ class _FirstRunOwnerSetupScreenState extends State<FirstRunOwnerSetupScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _isLoading = true);
-
-    final auth = Provider.of<AuthProvider>(context, listen: false);
+    final auth = context.read<AuthViewModel>();
     final recoveryCode = await auth.setupOwner(
       name: _nameController.text,
       username: _usernameController.text,
       password: _passwordController.text,
       phone: _phoneController.text,
     );
-
-    setState(() => _isLoading = false);
 
     if (mounted) {
       Navigator.pushReplacementNamed(
@@ -57,12 +54,16 @@ class _FirstRunOwnerSetupScreenState extends State<FirstRunOwnerSetupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isLoading = context.watch<AuthViewModel>().isLoading;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 24.0,
+              vertical: 20.0,
+            ),
             child: Form(
               key: _formKey,
               child: Column(
@@ -111,12 +112,18 @@ class _FirstRunOwnerSetupScreenState extends State<FirstRunOwnerSetupScreen> {
                     decoration: BoxDecoration(
                       color: AppColors.primaryLight,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.2),
+                      ),
                     ),
                     child: const Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.admin_panel_settings, color: AppColors.primaryDark, size: 24),
+                        Icon(
+                          Icons.admin_panel_settings,
+                          color: AppColors.primaryDark,
+                          size: 24,
+                        ),
                         SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -153,7 +160,8 @@ class _FirstRunOwnerSetupScreenState extends State<FirstRunOwnerSetupScreen> {
                     label: 'Owner Full Name',
                     hint: 'e.g. Tariq Mahmood',
                     prefixIcon: const Icon(Icons.person_outline, size: 20),
-                    validator: (v) => AppValidators.requiredField(v, 'Enter owner full name'),
+                    validator: (v) =>
+                        AppValidators.requiredField(v, 'Enter owner full name'),
                   ),
                   const SizedBox(height: 14),
 
@@ -161,8 +169,12 @@ class _FirstRunOwnerSetupScreenState extends State<FirstRunOwnerSetupScreen> {
                     controller: _usernameController,
                     label: 'Owner Username (for login)',
                     hint: 'e.g. owner',
-                    prefixIcon: const Icon(Icons.account_circle_outlined, size: 20),
-                    validator: (v) => AppValidators.requiredField(v, 'Enter login username'),
+                    prefixIcon: const Icon(
+                      Icons.account_circle_outlined,
+                      size: 20,
+                    ),
+                    validator: (v) =>
+                        AppValidators.requiredField(v, 'Enter login username'),
                   ),
                   const SizedBox(height: 14),
 
@@ -188,17 +200,23 @@ class _FirstRunOwnerSetupScreenState extends State<FirstRunOwnerSetupScreen> {
                     controller: _confirmPasswordController,
                     label: 'Confirm Password',
                     hint: 'Re-enter owner password',
-                    validator: (v) => AppValidators.confirmPassword(v, _passwordController.text),
+                    validator: (v) => AppValidators.confirmPassword(
+                      v,
+                      _passwordController.text,
+                    ),
                   ),
                   const SizedBox(height: 24),
 
                   ElevatedButton(
-                    onPressed: _isLoading ? null : _submit,
-                    child: _isLoading
+                    onPressed: isLoading ? null : _submit,
+                    child: isLoading
                         ? const SizedBox(
                             height: 20,
                             width: 20,
-                            child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
                           )
                         : const Text('Create Account & Generate Recovery Code'),
                   ),
@@ -211,4 +229,3 @@ class _FirstRunOwnerSetupScreenState extends State<FirstRunOwnerSetupScreen> {
     );
   }
 }
-

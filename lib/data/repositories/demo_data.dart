@@ -10,14 +10,46 @@ import '../models/audit_model.dart';
 
 class DemoData {
   static List<MedicineCategory> get categories => [
-    const MedicineCategory(id: 'cat-1', name: 'Analgesics & Pain Relief', description: 'Pain and fever management medicines'),
-    const MedicineCategory(id: 'cat-2', name: 'Antibiotics', description: 'Broad and narrow spectrum antibacterial medicines'),
-    const MedicineCategory(id: 'cat-3', name: 'Gastrointestinal', description: 'Stomach, antacid and digestive treatments'),
-    const MedicineCategory(id: 'cat-4', name: 'Cardiovascular', description: 'Blood pressure and heart medications'),
-    const MedicineCategory(id: 'cat-5', name: 'Respiratory & Cough', description: 'Syrups, inhalers, and cold medications'),
-    const MedicineCategory(id: 'cat-6', name: 'Sedatives & Controlled', description: 'Schedule / Controlled drugs requiring Rx'),
-    const MedicineCategory(id: 'cat-7', name: 'Vitamins & Minerals', description: 'Supplements and multivitamins'),
-    const MedicineCategory(id: 'cat-8', name: 'Topical & Creams', description: 'Skin ointments and external care'),
+    const MedicineCategory(
+      id: 'cat-1',
+      name: 'Analgesics & Pain Relief',
+      description: 'Pain and fever management medicines',
+    ),
+    const MedicineCategory(
+      id: 'cat-2',
+      name: 'Antibiotics',
+      description: 'Broad and narrow spectrum antibacterial medicines',
+    ),
+    const MedicineCategory(
+      id: 'cat-3',
+      name: 'Gastrointestinal',
+      description: 'Stomach, antacid and digestive treatments',
+    ),
+    const MedicineCategory(
+      id: 'cat-4',
+      name: 'Cardiovascular',
+      description: 'Blood pressure and heart medications',
+    ),
+    const MedicineCategory(
+      id: 'cat-5',
+      name: 'Respiratory & Cough',
+      description: 'Syrups, inhalers, and cold medications',
+    ),
+    const MedicineCategory(
+      id: 'cat-6',
+      name: 'Sedatives & Controlled',
+      description: 'Schedule / Controlled drugs requiring Rx',
+    ),
+    const MedicineCategory(
+      id: 'cat-7',
+      name: 'Vitamins & Minerals',
+      description: 'Supplements and multivitamins',
+    ),
+    const MedicineCategory(
+      id: 'cat-8',
+      name: 'Topical & Creams',
+      description: 'Skin ointments and external care',
+    ),
   ];
 
   static List<Medicine> get medicines => [
@@ -316,56 +348,182 @@ class DemoData {
     final now = DateTime.now();
     return [
       // Panadol 500mg: 2 batches to test FEFO!
-      Batch(id: 'bat-1', medicineId: 'med-1', batchNumber: 'B-2401', expiryDate: now.add(const Duration(days: 90)), quantityUnits: 250, purchasePrice: 32.0),
-      Batch(id: 'bat-2', medicineId: 'med-1', batchNumber: 'B-2402', expiryDate: now.add(const Duration(days: 360)), quantityUnits: 400, purchasePrice: 32.0),
+      Batch(
+        id: 'bat-1',
+        medicineId: 'med-1',
+        batchNumber: 'B-2401',
+        expiryDate: now.add(const Duration(days: 90)),
+        quantityUnits: 250,
+        purchasePrice: 32.0,
+      ),
+      Batch(
+        id: 'bat-2',
+        medicineId: 'med-1',
+        batchNumber: 'B-2402',
+        expiryDate: now.add(const Duration(days: 360)),
+        quantityUnits: 400,
+        purchasePrice: 32.0,
+      ),
 
       // Panadol Extra
-      Batch(id: 'bat-3', medicineId: 'med-2', batchNumber: 'PE-981', expiryDate: now.add(const Duration(days: 300)), quantityUnits: 300, purchasePrice: 48.0),
+      Batch(
+        id: 'bat-3',
+        medicineId: 'med-2',
+        batchNumber: 'PE-981',
+        expiryDate: now.add(const Duration(days: 300)),
+        quantityUnits: 300,
+        purchasePrice: 48.0,
+      ),
 
       // Calpol Syrup
-      Batch(id: 'bat-4', medicineId: 'med-3', batchNumber: 'CAL-11', expiryDate: now.add(const Duration(days: 240)), quantityUnits: 35, purchasePrice: 88.0),
+      Batch(
+        id: 'bat-4',
+        medicineId: 'med-3',
+        batchNumber: 'CAL-11',
+        expiryDate: now.add(const Duration(days: 240)),
+        quantityUnits: 35,
+        purchasePrice: 88.0,
+      ),
 
       // Augmentin 625mg
-      Batch(id: 'bat-5', medicineId: 'med-4', batchNumber: 'AUG-625', expiryDate: now.add(const Duration(days: 420)), quantityUnits: 120, purchasePrice: 230.0),
+      Batch(
+        id: 'bat-5',
+        medicineId: 'med-4',
+        batchNumber: 'AUG-625',
+        expiryDate: now.add(const Duration(days: 420)),
+        quantityUnits: 120,
+        purchasePrice: 230.0,
+      ),
 
       // Augmentin DS Susp
-      Batch(id: 'bat-6', medicineId: 'med-5', batchNumber: 'AUG-DS', expiryDate: now.add(const Duration(days: 180)), quantityUnits: 25, purchasePrice: 175.0),
+      Batch(
+        id: 'bat-6',
+        medicineId: 'med-5',
+        batchNumber: 'AUG-DS',
+        expiryDate: now.add(const Duration(days: 180)),
+        quantityUnits: 25,
+        purchasePrice: 175.0,
+      ),
 
       // Brufen 400mg
-      Batch(id: 'bat-7', medicineId: 'med-6', batchNumber: 'BR-400', expiryDate: now.add(const Duration(days: 400)), quantityUnits: 500, purchasePrice: 42.0),
+      Batch(
+        id: 'bat-7',
+        medicineId: 'med-6',
+        batchNumber: 'BR-400',
+        expiryDate: now.add(const Duration(days: 400)),
+        quantityUnits: 500,
+        purchasePrice: 42.0,
+      ),
 
       // Flagyl 400mg
-      Batch(id: 'bat-8', medicineId: 'med-7', batchNumber: 'FL-400', expiryDate: now.add(const Duration(days: 310)), quantityUnits: 350, purchasePrice: 34.0),
+      Batch(
+        id: 'bat-8',
+        medicineId: 'med-7',
+        batchNumber: 'FL-400',
+        expiryDate: now.add(const Duration(days: 310)),
+        quantityUnits: 350,
+        purchasePrice: 34.0,
+      ),
 
       // Disprin 300mg (LOW STOCK: min is 20 packs = 200 units, current has 60 units = 6 packs)
-      Batch(id: 'bat-9', medicineId: 'med-8', batchNumber: 'DSP-09', expiryDate: now.add(const Duration(days: 200)), quantityUnits: 60, purchasePrice: 26.0),
+      Batch(
+        id: 'bat-9',
+        medicineId: 'med-8',
+        batchNumber: 'DSP-09',
+        expiryDate: now.add(const Duration(days: 200)),
+        quantityUnits: 60,
+        purchasePrice: 26.0,
+      ),
 
       // Rizek 20mg (LOW STOCK: min is 15 packs = 210 caps, current has 42 caps = 3 packs)
-      Batch(id: 'bat-10', medicineId: 'med-9', batchNumber: 'RZ-20', expiryDate: now.add(const Duration(days: 250)), quantityUnits: 42, purchasePrice: 260.0),
+      Batch(
+        id: 'bat-10',
+        medicineId: 'med-9',
+        batchNumber: 'RZ-20',
+        expiryDate: now.add(const Duration(days: 250)),
+        quantityUnits: 42,
+        purchasePrice: 260.0,
+      ),
 
       // Lexotanil 3mg (CONTROLLED DRUG)
-      Batch(id: 'bat-11', medicineId: 'med-10', batchNumber: 'LEX-301', expiryDate: now.add(const Duration(days: 290)), quantityUnits: 150, purchasePrice: 155.0),
+      Batch(
+        id: 'bat-11',
+        medicineId: 'med-10',
+        batchNumber: 'LEX-301',
+        expiryDate: now.add(const Duration(days: 290)),
+        quantityUnits: 150,
+        purchasePrice: 155.0,
+      ),
 
       // Rivotril 2mg (CONTROLLED DRUG)
-      Batch(id: 'bat-12', medicineId: 'med-11', batchNumber: 'RIV-202', expiryDate: now.add(const Duration(days: 340)), quantityUnits: 120, purchasePrice: 190.0),
+      Batch(
+        id: 'bat-12',
+        medicineId: 'med-11',
+        batchNumber: 'RIV-202',
+        expiryDate: now.add(const Duration(days: 340)),
+        quantityUnits: 120,
+        purchasePrice: 190.0,
+      ),
 
       // Surbex Z
-      Batch(id: 'bat-13', medicineId: 'med-12', batchNumber: 'SBX-77', expiryDate: now.add(const Duration(days: 500)), quantityUnits: 40, purchasePrice: 300.0),
+      Batch(
+        id: 'bat-13',
+        medicineId: 'med-12',
+        batchNumber: 'SBX-77',
+        expiryDate: now.add(const Duration(days: 500)),
+        quantityUnits: 40,
+        purchasePrice: 300.0,
+      ),
 
       // Arinac Forte (NEAR EXPIRY: expires in 12 days!)
-      Batch(id: 'bat-14', medicineId: 'med-13', batchNumber: 'ARN-12', expiryDate: now.add(const Duration(days: 12)), quantityUnits: 90, purchasePrice: 92.0),
+      Batch(
+        id: 'bat-14',
+        medicineId: 'med-13',
+        batchNumber: 'ARN-12',
+        expiryDate: now.add(const Duration(days: 12)),
+        quantityUnits: 90,
+        purchasePrice: 92.0,
+      ),
 
       // Polyfax Ointment
-      Batch(id: 'bat-15', medicineId: 'med-14', batchNumber: 'PFX-5', expiryDate: now.add(const Duration(days: 280)), quantityUnits: 25, purchasePrice: 72.0),
+      Batch(
+        id: 'bat-15',
+        medicineId: 'med-14',
+        batchNumber: 'PFX-5',
+        expiryDate: now.add(const Duration(days: 280)),
+        quantityUnits: 25,
+        purchasePrice: 72.0,
+      ),
 
       // Loprin 75mg: OUT OF STOCK (0 units)
-      Batch(id: 'bat-16', medicineId: 'med-15', batchNumber: 'LOP-01', expiryDate: now.add(const Duration(days: 150)), quantityUnits: 0, purchasePrice: 30.0),
+      Batch(
+        id: 'bat-16',
+        medicineId: 'med-15',
+        batchNumber: 'LOP-01',
+        expiryDate: now.add(const Duration(days: 150)),
+        quantityUnits: 0,
+        purchasePrice: 30.0,
+      ),
 
       // Amoxil 500mg: EXPIRED STOCK (expired 15 days ago)
-      Batch(id: 'bat-17', medicineId: 'med-16', batchNumber: 'AMX-99', expiryDate: now.subtract(const Duration(days: 15)), quantityUnits: 100, purchasePrice: 125.0),
+      Batch(
+        id: 'bat-17',
+        medicineId: 'med-16',
+        batchNumber: 'AMX-99',
+        expiryDate: now.subtract(const Duration(days: 15)),
+        quantityUnits: 100,
+        purchasePrice: 125.0,
+      ),
 
       // Gravinate 50mg
-      Batch(id: 'bat-18', medicineId: 'med-17', batchNumber: 'GRV-44', expiryDate: now.add(const Duration(days: 320)), quantityUnits: 220, purchasePrice: 38.0),
+      Batch(
+        id: 'bat-18',
+        medicineId: 'med-17',
+        batchNumber: 'GRV-44',
+        expiryDate: now.add(const Duration(days: 320)),
+        quantityUnits: 220,
+        purchasePrice: 38.0,
+      ),
     ];
   }
 
@@ -446,8 +604,20 @@ class DemoData {
         date: now.subtract(const Duration(hours: 4)),
         instructions: 'Take medicines after meal with water. Avoid oily food.',
         medicines: const [
-          PrescriptionMedicineItem(medicineId: 'med-4', medicineName: 'Augmentin 625mg', dosage: '1 tablet twice daily', durationDays: 5, quantity: 10),
-          PrescriptionMedicineItem(medicineId: 'med-1', medicineName: 'Panadol 500mg', dosage: '1 tablet thrice daily', durationDays: 3, quantity: 9),
+          PrescriptionMedicineItem(
+            medicineId: 'med-4',
+            medicineName: 'Augmentin 625mg',
+            dosage: '1 tablet twice daily',
+            durationDays: 5,
+            quantity: 10,
+          ),
+          PrescriptionMedicineItem(
+            medicineId: 'med-1',
+            medicineName: 'Panadol 500mg',
+            dosage: '1 tablet thrice daily',
+            durationDays: 3,
+            quantity: 9,
+          ),
         ],
         isDispensed: true,
       ),
@@ -462,7 +632,13 @@ class DemoData {
         date: now.subtract(const Duration(hours: 1)),
         instructions: 'Take 1 tablet at night for anxiety/sleep disturbance.',
         medicines: const [
-          PrescriptionMedicineItem(medicineId: 'med-10', medicineName: 'Lexotanil 3mg', dosage: '1 tablet at bedtime', durationDays: 10, quantity: 10),
+          PrescriptionMedicineItem(
+            medicineId: 'med-10',
+            medicineName: 'Lexotanil 3mg',
+            dosage: '1 tablet at bedtime',
+            durationDays: 10,
+            quantity: 10,
+          ),
         ],
         isDispensed: false,
       ),
@@ -650,8 +826,18 @@ class DemoData {
         expectedDeliveryDate: now.add(const Duration(days: 2)),
         status: POStatus.sent,
         items: const [
-          POLineItem(medicineId: 'med-1', medicineName: 'Panadol 500mg', packQuantity: 50, purchasePricePerPack: 32.0),
-          POLineItem(medicineId: 'med-4', medicineName: 'Augmentin 625mg', packQuantity: 20, purchasePricePerPack: 230.0),
+          POLineItem(
+            medicineId: 'med-1',
+            medicineName: 'Panadol 500mg',
+            packQuantity: 50,
+            purchasePricePerPack: 32.0,
+          ),
+          POLineItem(
+            medicineId: 'med-4',
+            medicineName: 'Augmentin 625mg',
+            packQuantity: 20,
+            purchasePricePerPack: 230.0,
+          ),
         ],
         totalAmount: 6200.0,
         notes: 'Urgent delivery needed by Saturday.',
@@ -664,8 +850,18 @@ class DemoData {
         orderDate: now.subtract(const Duration(days: 5)),
         status: POStatus.received,
         items: const [
-          POLineItem(medicineId: 'med-6', medicineName: 'Brufen 400mg', packQuantity: 40, purchasePricePerPack: 42.0),
-          POLineItem(medicineId: 'med-12', medicineName: 'Surbex Z', packQuantity: 15, purchasePricePerPack: 300.0),
+          POLineItem(
+            medicineId: 'med-6',
+            medicineName: 'Brufen 400mg',
+            packQuantity: 40,
+            purchasePricePerPack: 42.0,
+          ),
+          POLineItem(
+            medicineId: 'med-12',
+            medicineName: 'Surbex Z',
+            packQuantity: 15,
+            purchasePricePerPack: 300.0,
+          ),
         ],
         totalAmount: 6180.0,
         notes: 'Standard monthly refill',
@@ -676,10 +872,193 @@ class DemoData {
   static List<ActivityLog> get activityLogs {
     final now = DateTime.now();
     return [
-      ActivityLog(id: 'act-1', timestamp: now.subtract(const Duration(hours: 5)), userName: 'Tariq Mahmood', role: 'Owner', action: 'Login', details: 'User logged in successfully'),
-      ActivityLog(id: 'act-2', timestamp: now.subtract(const Duration(hours: 3)), userName: 'Tariq Mahmood', role: 'Owner', action: 'New Sale', details: 'Created invoice INV-1001 (Rs 340)'),
-      ActivityLog(id: 'act-3', timestamp: now.subtract(const Duration(hours: 2)), userName: 'Tariq Mahmood', role: 'Owner', action: 'New Sale', details: 'Created card invoice INV-1002 (Rs 480)'),
-      ActivityLog(id: 'act-4', timestamp: now.subtract(const Duration(minutes: 45)), userName: 'Ali Raza', role: 'Staff', action: 'New Sale', details: 'Created cash invoice INV-1003 (Rs 130)'),
+      ActivityLog(
+        id: 'act-1',
+        timestamp: now.subtract(const Duration(hours: 5)),
+        userName: 'Tariq Mahmood',
+        role: 'Owner',
+        action: 'Login',
+        details: 'User logged in successfully',
+      ),
+      ActivityLog(
+        id: 'act-2',
+        timestamp: now.subtract(const Duration(hours: 3)),
+        userName: 'Tariq Mahmood',
+        role: 'Owner',
+        action: 'New Sale',
+        details: 'Created invoice INV-1001 (Rs 340)',
+      ),
+      ActivityLog(
+        id: 'act-3',
+        timestamp: now.subtract(const Duration(hours: 2)),
+        userName: 'Tariq Mahmood',
+        role: 'Owner',
+        action: 'New Sale',
+        details: 'Created card invoice INV-1002 (Rs 480)',
+      ),
+      ActivityLog(
+        id: 'act-4',
+        timestamp: now.subtract(const Duration(minutes: 45)),
+        userName: 'Ali Raza',
+        role: 'Staff',
+        action: 'New Sale',
+        details: 'Created cash invoice INV-1003 (Rs 130)',
+      ),
+    ];
+  }
+
+  static List<StockAdjustment> get stockAdjustments {
+    final now = DateTime.now();
+    return [
+      StockAdjustment(
+        id: 'adj-1',
+        medicineId: 'med-1',
+        medicineName: 'Panadol 500mg',
+        batchNumber: 'B-2401',
+        type: StockAdjustmentType.damage,
+        quantityUnits: -2,
+        reason: '2 tablets crushed in blister strip during shelf restocking',
+        date: now.subtract(const Duration(days: 1)),
+        adjustedBy: 'Tariq Mahmood',
+      ),
+      StockAdjustment(
+        id: 'adj-2',
+        medicineId: 'med-16',
+        medicineName: 'Amoxil 500mg',
+        batchNumber: 'AMX-99',
+        type: StockAdjustmentType.disposal,
+        quantityUnits: 0,
+        reason: 'Quarantined expired batch AMX-99 pending supplier return',
+        date: now.subtract(const Duration(hours: 12)),
+        adjustedBy: 'Tariq Mahmood',
+      ),
+    ];
+  }
+
+  static List<HeldBill> get heldBills {
+    final now = DateTime.now();
+    return [
+      HeldBill(
+        id: 'held-1',
+        customerName: 'Chaudhary Akram',
+        items: const [
+          SaleItem(
+            medicineId: 'med-7',
+            medicineName: 'Flagyl 400mg',
+            genericName: 'Metronidazole',
+            isLoose: false,
+            quantity: 2,
+            unitsPerPack: 10,
+            unitPrice: 45.0,
+            lineTotal: 90.0,
+          ),
+          SaleItem(
+            medicineId: 'med-17',
+            medicineName: 'Gravinate 50mg',
+            genericName: 'Dimenhydrinate',
+            isLoose: false,
+            quantity: 1,
+            unitsPerPack: 10,
+            unitPrice: 50.0,
+            lineTotal: 50.0,
+          ),
+        ],
+        discount: 10.0,
+        timestamp: now.subtract(const Duration(minutes: 25)),
+      ),
+    ];
+  }
+
+  static List<SaleReturn> get saleReturns {
+    final now = DateTime.now();
+    return [
+      SaleReturn(
+        id: 'ret-1',
+        returnNumber: 'RET-3001',
+        invoiceNumber: 'INV-1001',
+        date: now.subtract(const Duration(hours: 1)),
+        customerName: 'Muhammad Aslam',
+        items: const [
+          SaleReturnItem(
+            medicineId: 'med-1',
+            medicineName: 'Panadol 500mg',
+            isLoose: false,
+            returnQuantity: 1,
+            unitPrice: 40.0,
+            refundAmount: 40.0,
+          ),
+        ],
+        totalRefund: 40.0,
+        reason: 'Customer already had one strip at home',
+        refundMethod: 'Cash',
+      ),
+    ];
+  }
+
+  static List<SupplierLedgerEntry> get supplierLedgerEntries {
+    final now = DateTime.now();
+    return [
+      SupplierLedgerEntry(
+        id: 'ledg-1',
+        supplierId: 'sup-1',
+        type: SupplierLedgerType.goodsReceived,
+        amount: 60000.0,
+        date: now.subtract(const Duration(days: 7)),
+        reference: 'GRN-1901',
+        notes: 'Stock delivery: Panadol, Augmentin & Polyfax',
+        balanceAfter: 60000.0,
+      ),
+      SupplierLedgerEntry(
+        id: 'ledg-2',
+        supplierId: 'sup-1',
+        type: SupplierLedgerType.paymentMade,
+        amount: 15000.0,
+        date: now.subtract(const Duration(days: 3)),
+        reference: 'PAY-5001',
+        notes: 'Partial cash settlement to GSK rep',
+        balanceAfter: 45000.0,
+      ),
+    ];
+  }
+
+  static List<PurchaseReturn> get purchaseReturns {
+    final now = DateTime.now();
+    return [
+      PurchaseReturn(
+        id: 'pr-1',
+        returnNumber: 'PR-2001',
+        supplierId: 'sup-1',
+        supplierName: 'GSK Pakistan Distribution',
+        medicineId: 'med-16',
+        medicineName: 'Amoxil 500mg',
+        batchNumber: 'AMX-99',
+        packQuantity: 2,
+        unitPrice: 125.0,
+        totalAmount: 250.0,
+        reason: 'Near/Expired stock claim submitted to distributor',
+        date: now.subtract(const Duration(days: 1)),
+      ),
+    ];
+  }
+
+  static List<DailyClosingSummary> get dailyClosings {
+    final now = DateTime.now();
+    return [
+      DailyClosingSummary(
+        id: 'dcs-1',
+        date: now.subtract(const Duration(days: 1)),
+        openingCash: 5000.0,
+        cashSales: 14250.0,
+        cardSales: 3850.0,
+        totalSales: 18100.0,
+        totalExpenses: 1450.0,
+        expectedCashInDrawer: 17800.0,
+        actualCashCounted: 17800.0,
+        difference: 0.0,
+        notes: 'Yesterday closing balanced cleanly.',
+        closedBy: 'Tariq Mahmood',
+        isFinalized: true,
+      ),
     ];
   }
 }

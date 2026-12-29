@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/validators.dart';
 import '../../widgets/app_text_field.dart';
-import '../../providers/auth_provider.dart';
+import '../../viewmodels/auth_view_model.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -16,8 +17,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
-  bool _isLoading = false;
-  String? _errorMessage;
 
   @override
   void dispose() {
@@ -29,33 +28,31 @@ class _LoginScreenState extends State<LoginScreen> {
   void _login() {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() {
-      _isLoading = true;
-      _errorMessage = null;
-    });
+    final auth = context.read<AuthViewModel>();
+    final success = auth.login(
+      _usernameController.text,
+      _passwordController.text,
+    );
 
-    final auth = Provider.of<AuthProvider>(context, listen: false);
-    final success = auth.login(_usernameController.text, _passwordController.text);
-
-    setState(() => _isLoading = false);
-
-    if (success) {
+    if (success && mounted) {
       Navigator.pushReplacementNamed(context, '/main');
-    } else {
-      setState(() {
-        _errorMessage = 'Invalid username or password. Please try again.';
-      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthViewModel>();
+    final errorMessage = auth.errorMessage;
+    final isLoading = auth.isLoading;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 24.0,
+              vertical: 32.0,
+            ),
             child: Form(
               key: _formKey,
               child: Column(
@@ -98,7 +95,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 32),
 
-                  if (_errorMessage != null) ...[
+                  if (errorMessage != null) ...[
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
@@ -108,11 +105,15 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.error_outline, color: AppColors.danger, size: 20),
+                          const Icon(
+                            Icons.error_outline,
+                            color: AppColors.danger,
+                            size: 20,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              _errorMessage!,
+                              errorMessage,
                               style: const TextStyle(
                                 fontSize: 13,
                                 color: AppColors.danger,
@@ -131,7 +132,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     label: 'Username',
                     hint: 'Enter your username',
                     prefixIcon: const Icon(Icons.person_outline, size: 20),
-                    validator: (v) => AppValidators.requiredField(v, 'Enter username'),
+                    validator: (v) =>
+                        AppValidators.requiredField(v, 'Enter username'),
                   ),
                   const SizedBox(height: 16),
 
@@ -139,7 +141,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     controller: _passwordController,
                     label: 'Password',
                     hint: 'Enter password',
-                    validator: (v) => AppValidators.requiredField(v, 'Enter password'),
+                    validator: (v) =>
+                        AppValidators.requiredField(v, 'Enter password'),
                   ),
                   const SizedBox(height: 8),
 
@@ -147,6 +150,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     alignment: Alignment.centerRight,
                     child: TextButton(
                       onPressed: () {
+                        auth.clearError();
                         Navigator.pushNamed(context, '/forgot-password');
                       },
                       child: const Text('Forgot Password?'),
@@ -155,12 +159,15 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 16),
 
                   ElevatedButton(
-                    onPressed: _isLoading ? null : _login,
-                    child: _isLoading
+                    onPressed: isLoading ? null : _login,
+                    child: isLoading
                         ? const SizedBox(
                             height: 20,
                             width: 20,
-                            child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
                           )
                         : const Text('Sign In'),
                   ),
@@ -177,7 +184,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: const Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.info_outline, size: 18, color: AppColors.textSecondary),
+                        Icon(
+                          Icons.info_outline,
+                          size: 18,
+                          color: AppColors.textSecondary,
+                        ),
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -200,4 +211,3 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 }
-

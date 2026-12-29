@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../core/app_colors.dart';
 import '../core/stock_rules.dart';
 
@@ -68,9 +69,13 @@ class AlertChip extends StatelessWidget {
   factory AlertChip.role(String roleLabel, {bool isOwner = true}) {
     return AlertChip(
       label: roleLabel,
-      backgroundColor: isOwner ? AppColors.primaryLight : AppColors.surfaceVariant,
+      backgroundColor: isOwner
+          ? AppColors.primaryLight
+          : AppColors.surfaceVariant,
       textColor: isOwner ? AppColors.primaryDark : AppColors.textSecondary,
-      icon: isOwner ? Icons.admin_panel_settings_outlined : Icons.badge_outlined,
+      icon: isOwner
+          ? Icons.admin_panel_settings_outlined
+          : Icons.badge_outlined,
     );
   }
 
@@ -102,4 +107,3 @@ class AlertChip extends StatelessWidget {
     );
   }
 }
-

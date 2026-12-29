@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../data/models/audit_model.dart';
 import '../../widgets/empty_state.dart';
-import '../../providers/inventory_provider.dart';
-import '../../providers/auth_provider.dart';
+import '../../viewmodels/inventory_view_model.dart';
+import '../../viewmodels/auth_view_model.dart';
 
 class StockAuditScreen extends StatefulWidget {
   const StockAuditScreen({super.key});
@@ -21,7 +22,7 @@ class _StockAuditScreenState extends State<StockAuditScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_isInitialized) {
-      final inventory = Provider.of<InventoryProvider>(context, listen: false);
+      final inventory = Provider.of<InventoryViewModel>(context, listen: false);
       for (final med in inventory.allMedicines) {
         final sellable = inventory.getSellableUnits(med.id);
         final packs = med.unitsPerPack > 0 ? (sellable ~/ med.unitsPerPack) : 0;
@@ -40,8 +41,8 @@ class _StockAuditScreenState extends State<StockAuditScreen> {
   }
 
   void _applyAuditReconcile() {
-    final inventory = Provider.of<InventoryProvider>(context, listen: false);
-    final auth = Provider.of<AuthProvider>(context, listen: false);
+    final inventory = Provider.of<InventoryViewModel>(context, listen: false);
+    final auth = Provider.of<AuthViewModel>(context, listen: false);
     int adjustmentsMade = 0;
 
     for (final med in inventory.allMedicines) {
@@ -54,7 +55,9 @@ class _StockAuditScreenState extends State<StockAuditScreen> {
 
       if (variance != 0) {
         final batches = inventory.getBatchesForMedicine(med.id);
-        final batchNo = batches.isNotEmpty ? batches.first.batchNumber : 'AUDIT';
+        final batchNo = batches.isNotEmpty
+            ? batches.first.batchNumber
+            : 'AUDIT';
 
         inventory.addAdjustment(
           medicineId: med.id,
@@ -71,7 +74,9 @@ class _StockAuditScreenState extends State<StockAuditScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Audit applied. $adjustmentsMade inventory discrepancies reconciled.'),
+        content: Text(
+          'Audit applied. $adjustmentsMade inventory discrepancies reconciled.',
+        ),
         backgroundColor: AppColors.success,
       ),
     );
@@ -80,7 +85,7 @@ class _StockAuditScreenState extends State<StockAuditScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final inventory = context.watch<InventoryProvider>();
+    final inventory = context.watch<InventoryViewModel>();
     final medicines = inventory.allMedicines;
 
     return Scaffold(
@@ -90,7 +95,13 @@ class _StockAuditScreenState extends State<StockAuditScreen> {
         actions: [
           TextButton.icon(
             icon: const Icon(Icons.check, color: AppColors.primary),
-            label: const Text('Apply Audit', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
+            label: const Text(
+              'Apply Audit',
+              style: TextStyle(
+                color: AppColors.primary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             onPressed: medicines.isEmpty ? null : _applyAuditReconcile,
           ),
         ],
@@ -107,10 +118,14 @@ class _StockAuditScreenState extends State<StockAuditScreen> {
               itemBuilder: (context, index) {
                 final med = medicines[index];
                 final systemUnits = inventory.getSellableUnits(med.id);
-                final systemPacks = med.unitsPerPack > 0 ? (systemUnits ~/ med.unitsPerPack) : 0;
-                final controller = _controllers[med.id] ??= TextEditingController(text: systemPacks.toString());
+                final systemPacks = med.unitsPerPack > 0
+                    ? (systemUnits ~/ med.unitsPerPack)
+                    : 0;
+                final controller = _controllers[med.id] ??=
+                    TextEditingController(text: systemPacks.toString());
 
-                final countedPacks = int.tryParse(controller.text) ?? systemPacks;
+                final countedPacks =
+                    int.tryParse(controller.text) ?? systemPacks;
                 final variancePacks = countedPacks - systemPacks;
 
                 return Card(
@@ -125,27 +140,39 @@ class _StockAuditScreenState extends State<StockAuditScreen> {
                             Expanded(
                               child: Text(
                                 med.name,
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
                               ),
                             ),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
                               decoration: BoxDecoration(
                                 color: variancePacks == 0
                                     ? AppColors.successLight
-                                    : (variancePacks > 0 ? AppColors.infoLight : AppColors.dangerLight),
+                                    : (variancePacks > 0
+                                          ? AppColors.infoLight
+                                          : AppColors.dangerLight),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
                                 variancePacks == 0
                                     ? 'Matches System'
-                                    : (variancePacks > 0 ? '+$variancePacks packs excess' : '$variancePacks packs short'),
+                                    : (variancePacks > 0
+                                          ? '+$variancePacks packs excess'
+                                          : '$variancePacks packs short'),
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                   color: variancePacks == 0
                                       ? AppColors.success
-                                      : (variancePacks > 0 ? AppColors.info : AppColors.danger),
+                                      : (variancePacks > 0
+                                            ? AppColors.info
+                                            : AppColors.danger),
                                 ),
                               ),
                             ),
@@ -158,11 +185,20 @@ class _StockAuditScreenState extends State<StockAuditScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text('System Record', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                                  const Text(
+                                    'System Record',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
                                   const SizedBox(height: 2),
                                   Text(
                                     '$systemPacks packs ($systemUnits ${med.unitName}s)',
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -175,7 +211,10 @@ class _StockAuditScreenState extends State<StockAuditScreen> {
                                 keyboardType: TextInputType.number,
                                 decoration: const InputDecoration(
                                   labelText: 'Counted Packs',
-                                  contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                  contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 8,
+                                  ),
                                 ),
                                 onChanged: (val) {
                                   setState(() {});
@@ -193,4 +232,3 @@ class _StockAuditScreenState extends State<StockAuditScreen> {
     );
   }
 }
-

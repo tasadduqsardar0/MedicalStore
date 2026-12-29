@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../widgets/alert_chip.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/app_search_bar.dart';
-import '../../providers/inventory_provider.dart';
+import '../../viewmodels/inventory_view_model.dart';
 
 class MedicinesListScreen extends StatefulWidget {
   const MedicinesListScreen({super.key});
@@ -25,16 +26,14 @@ class _MedicinesListScreenState extends State<MedicinesListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final inventory = context.watch<InventoryProvider>();
+    final inventory = context.watch<InventoryViewModel>();
     final categories = inventory.categories;
     final medicines = inventory.filteredMedicines;
     final selectedCatId = inventory.selectedCategoryId;
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Medicines List'),
-      ),
+      appBar: AppBar(title: const Text('Medicines List')),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
@@ -71,8 +70,12 @@ class _MedicinesListScreenState extends State<MedicinesListScreen> {
                       selectedColor: AppColors.primaryLight,
                       labelStyle: TextStyle(
                         fontSize: 12,
-                        fontWeight: selectedCatId == null ? FontWeight.bold : FontWeight.normal,
-                        color: selectedCatId == null ? AppColors.primaryDark : AppColors.textPrimary,
+                        fontWeight: selectedCatId == null
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                        color: selectedCatId == null
+                            ? AppColors.primaryDark
+                            : AppColors.textPrimary,
                       ),
                       onSelected: (_) => inventory.setSelectedCategory(null),
                     ),
@@ -87,11 +90,17 @@ class _MedicinesListScreenState extends State<MedicinesListScreen> {
                         selectedColor: AppColors.primaryLight,
                         labelStyle: TextStyle(
                           fontSize: 12,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                          color: isSelected ? AppColors.primaryDark : AppColors.textPrimary,
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                          color: isSelected
+                              ? AppColors.primaryDark
+                              : AppColors.textPrimary,
                         ),
                         onSelected: (_) {
-                          inventory.setSelectedCategory(isSelected ? null : cat.id);
+                          inventory.setSelectedCategory(
+                            isSelected ? null : cat.id,
+                          );
                         },
                       ),
                     );
@@ -107,11 +116,14 @@ class _MedicinesListScreenState extends State<MedicinesListScreen> {
                 ? EmptyState(
                     icon: Icons.medication_outlined,
                     title: 'No Medicines Found',
-                    message: inventory.searchQuery.isNotEmpty || selectedCatId != null
+                    message:
+                        inventory.searchQuery.isNotEmpty ||
+                            selectedCatId != null
                         ? 'No medicines match your search criteria. Try a different term or clear filters.'
                         : 'No medicines have been added yet. Tap below or load demo data in Developer Tools.',
                     buttonText: 'Add New Medicine',
-                    onButtonPressed: () => Navigator.pushNamed(context, '/add-medicine'),
+                    onButtonPressed: () =>
+                        Navigator.pushNamed(context, '/add-medicine'),
                   )
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 80),
@@ -142,7 +154,8 @@ class _MedicinesListScreenState extends State<MedicinesListScreen> {
                                   children: [
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Row(
                                             children: [
@@ -152,10 +165,12 @@ class _MedicinesListScreenState extends State<MedicinesListScreen> {
                                                   style: const TextStyle(
                                                     fontSize: 15,
                                                     fontWeight: FontWeight.bold,
-                                                    color: AppColors.textPrimary,
+                                                    color:
+                                                        AppColors.textPrimary,
                                                   ),
                                                   maxLines: 1,
-                                                  overflow: TextOverflow.ellipsis,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
                                                 ),
                                               ),
                                               if (med.isControlled) ...[
@@ -192,10 +207,12 @@ class _MedicinesListScreenState extends State<MedicinesListScreen> {
                                 ),
                                 const Divider(height: 18),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         const Text(
                                           'Stock Available',
@@ -216,7 +233,8 @@ class _MedicinesListScreenState extends State<MedicinesListScreen> {
                                       ],
                                     ),
                                     Column(
-                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
                                       children: [
                                         const Text(
                                           'Retail Price',
@@ -251,4 +269,3 @@ class _MedicinesListScreenState extends State<MedicinesListScreen> {
     );
   }
 }
-

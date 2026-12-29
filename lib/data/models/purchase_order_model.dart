@@ -1,3 +1,5 @@
+import '../firebase/firestore_collections.dart';
+
 enum POStatus {
   draft('Draft'),
   sent('Sent'),
@@ -22,6 +24,24 @@ class POLineItem {
   });
 
   double get lineTotal => packQuantity * purchasePricePerPack;
+
+  Map<String, dynamic> toMap() => {
+    'medicineId': medicineId,
+    'medicineName': medicineName,
+    'packQuantity': packQuantity,
+    'purchasePricePerPack': purchasePricePerPack,
+  };
+
+  factory POLineItem.fromMap(Map<String, dynamic> map) {
+    return POLineItem(
+      medicineId: map['medicineId']?.toString() ?? '',
+      medicineName: map['medicineName']?.toString() ?? '',
+      packQuantity: FirestoreParsers.parseInt(map['packQuantity']),
+      purchasePricePerPack: FirestoreParsers.parseDouble(
+        map['purchasePricePerPack'],
+      ),
+    );
+  }
 }
 
 class PurchaseOrder {
@@ -74,6 +94,46 @@ class PurchaseOrder {
       notes: notes ?? this.notes,
     );
   }
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'poNumber': poNumber,
+    'supplierId': supplierId,
+    'supplierName': supplierName,
+    'orderDate': FirestoreParsers.toTimestamp(orderDate),
+    'expectedDeliveryDate': FirestoreParsers.toNullableTimestamp(
+      expectedDeliveryDate,
+    ),
+    'status': status.name,
+    'items': items.map((e) => e.toMap()).toList(),
+    'totalAmount': totalAmount,
+    'notes': notes,
+  };
+
+  factory PurchaseOrder.fromMap(Map<String, dynamic> map, {String? id}) {
+    final rawItems = map['items'] as List? ?? const [];
+    return PurchaseOrder(
+      id: id ?? map['id']?.toString() ?? '',
+      poNumber: map['poNumber']?.toString() ?? '',
+      supplierId: map['supplierId']?.toString() ?? '',
+      supplierName: map['supplierName']?.toString() ?? '',
+      orderDate: FirestoreParsers.parseDate(map['orderDate']),
+      expectedDeliveryDate: FirestoreParsers.parseNullableDate(
+        map['expectedDeliveryDate'],
+      ),
+      status: FirestoreParsers.parseEnum(
+        POStatus.values,
+        map['status'],
+        POStatus.draft,
+      ),
+      items: rawItems
+          .whereType<Map>()
+          .map((m) => POLineItem.fromMap(Map<String, dynamic>.from(m)))
+          .toList(),
+      totalAmount: FirestoreParsers.parseDouble(map['totalAmount']),
+      notes: map['notes']?.toString() ?? '',
+    );
+  }
 }
 
 class PurchaseReturn {
@@ -104,5 +164,36 @@ class PurchaseReturn {
     required this.reason,
     required this.date,
   });
-}
 
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'returnNumber': returnNumber,
+    'supplierId': supplierId,
+    'supplierName': supplierName,
+    'medicineId': medicineId,
+    'medicineName': medicineName,
+    'batchNumber': batchNumber,
+    'packQuantity': packQuantity,
+    'unitPrice': unitPrice,
+    'totalAmount': totalAmount,
+    'reason': reason,
+    'date': FirestoreParsers.toTimestamp(date),
+  };
+
+  factory PurchaseReturn.fromMap(Map<String, dynamic> map, {String? id}) {
+    return PurchaseReturn(
+      id: id ?? map['id']?.toString() ?? '',
+      returnNumber: map['returnNumber']?.toString() ?? '',
+      supplierId: map['supplierId']?.toString() ?? '',
+      supplierName: map['supplierName']?.toString() ?? '',
+      medicineId: map['medicineId']?.toString() ?? '',
+      medicineName: map['medicineName']?.toString() ?? '',
+      batchNumber: map['batchNumber']?.toString() ?? '',
+      packQuantity: FirestoreParsers.parseInt(map['packQuantity']),
+      unitPrice: FirestoreParsers.parseDouble(map['unitPrice']),
+      totalAmount: FirestoreParsers.parseDouble(map['totalAmount']),
+      reason: map['reason']?.toString() ?? '',
+      date: FirestoreParsers.parseDate(map['date']),
+    );
+  }
+}

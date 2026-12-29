@@ -61,4 +61,3 @@ class AppFormatters {
     return 'RET-${3000 + sequence}';
   }
 }
-

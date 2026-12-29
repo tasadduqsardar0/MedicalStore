@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../core/validators.dart';
 import '../../core/role_guard.dart';
 import '../../widgets/app_text_field.dart';
-import '../../providers/supplier_provider.dart';
+import '../../viewmodels/supplier_view_model.dart';
 
 class SupplierPaymentScreen extends StatefulWidget {
   final String? preselectedSupplierId;
@@ -31,7 +32,10 @@ class _SupplierPaymentScreenState extends State<SupplierPaymentScreen> {
     super.initState();
     _selectedSupplierId = widget.preselectedSupplierId;
     if (_selectedSupplierId != null) {
-      final supplierProvider = Provider.of<SupplierProvider>(context, listen: false);
+      final supplierProvider = Provider.of<SupplierViewModel>(
+        context,
+        listen: false,
+      );
       final sup = supplierProvider.getSupplierById(_selectedSupplierId!);
       if (sup != null && sup.balancePayable > 0) {
         _amountController.text = sup.balancePayable.toStringAsFixed(0);
@@ -51,12 +55,18 @@ class _SupplierPaymentScreenState extends State<SupplierPaymentScreen> {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedSupplierId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select supplier'), backgroundColor: AppColors.danger),
+        const SnackBar(
+          content: Text('Please select supplier'),
+          backgroundColor: AppColors.danger,
+        ),
       );
       return;
     }
 
-    final supplierProvider = Provider.of<SupplierProvider>(context, listen: false);
+    final supplierProvider = Provider.of<SupplierViewModel>(
+      context,
+      listen: false,
+    );
     final amount = double.tryParse(_amountController.text.trim()) ?? 0.0;
 
     supplierProvider.recordPayment(
@@ -77,16 +87,16 @@ class _SupplierPaymentScreenState extends State<SupplierPaymentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final supplierProvider = context.watch<SupplierProvider>();
+    final supplierProvider = context.watch<SupplierViewModel>();
     final suppliers = supplierProvider.allSuppliers;
-    final sup = _selectedSupplierId != null ? supplierProvider.getSupplierById(_selectedSupplierId!) : null;
+    final sup = _selectedSupplierId != null
+        ? supplierProvider.getSupplierById(_selectedSupplierId!)
+        : null;
 
     return RoleGuard(
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(
-          title: const Text('Record Supplier Payment'),
-        ),
+        appBar: AppBar(title: const Text('Record Supplier Payment')),
         body: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(16.0),
@@ -99,13 +109,23 @@ class _SupplierPaymentScreenState extends State<SupplierPaymentScreen> {
                     key: ValueKey('sup_$_selectedSupplierId'),
                     initialValue: _selectedSupplierId,
                     hint: const Text('Select Supplier / Distributor *'),
-                    items: suppliers.map((s) => DropdownMenuItem(value: s.id, child: Text(s.companyName))).toList(),
+                    items: suppliers
+                        .map(
+                          (s) => DropdownMenuItem(
+                            value: s.id,
+                            child: Text(s.companyName),
+                          ),
+                        )
+                        .toList(),
                     onChanged: (val) {
                       setState(() {
                         _selectedSupplierId = val;
-                        final selected = supplierProvider.getSupplierById(val ?? '');
+                        final selected = supplierProvider.getSupplierById(
+                          val ?? '',
+                        );
                         if (selected != null) {
-                          _amountController.text = selected.balancePayable.toStringAsFixed(0);
+                          _amountController.text = selected.balancePayable
+                              .toStringAsFixed(0);
                         }
                       });
                     },
@@ -127,7 +147,11 @@ class _SupplierPaymentScreenState extends State<SupplierPaymentScreen> {
                           const Text('Outstanding Payable Balance:'),
                           Text(
                             AppFormatters.currency(sup.balancePayable),
-                            style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.danger, fontSize: 15),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.danger,
+                              fontSize: 15,
+                            ),
                           ),
                         ],
                       ),
@@ -147,12 +171,22 @@ class _SupplierPaymentScreenState extends State<SupplierPaymentScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Payment Method *', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                      const Text(
+                        'Payment Method *',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
                       const SizedBox(height: 6),
                       DropdownButtonFormField<String>(
                         key: ValueKey(_paymentMethod),
                         initialValue: _paymentMethod,
-                        items: _methods.map((m) => DropdownMenuItem(value: m, child: Text(m))).toList(),
+                        items: _methods
+                            .map(
+                              (m) => DropdownMenuItem(value: m, child: Text(m)),
+                            )
+                            .toList(),
                         onChanged: (val) {
                           if (val != null) setState(() => _paymentMethod = val);
                         },
@@ -188,4 +222,3 @@ class _SupplierPaymentScreenState extends State<SupplierPaymentScreen> {
     );
   }
 }
-

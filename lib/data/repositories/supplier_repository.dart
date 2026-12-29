@@ -76,7 +76,9 @@ class MockSupplierRepository implements SupplierRepository {
     // Update supplier balance payable
     final sIdx = _suppliers.indexWhere((s) => s.id == entry.supplierId);
     if (sIdx != -1) {
-      _suppliers[sIdx] = _suppliers[sIdx].copyWith(balancePayable: entry.balanceAfter);
+      _suppliers[sIdx] = _suppliers[sIdx].copyWith(
+        balancePayable: entry.balanceAfter,
+      );
     }
   }
 
@@ -104,7 +106,8 @@ class MockSupplierRepository implements SupplierRepository {
   }
 
   @override
-  List<PurchaseReturn> getPurchaseReturns() => List.unmodifiable(_purchaseReturns);
+  List<PurchaseReturn> getPurchaseReturns() =>
+      List.unmodifiable(_purchaseReturns);
 
   @override
   void addPurchaseReturn(PurchaseReturn pReturn) {
@@ -121,7 +124,9 @@ class MockSupplierRepository implements SupplierRepository {
   void loadDemoData() {
     clearData();
     _suppliers.addAll(DemoData.suppliers);
+    _ledger.addAll(DemoData.supplierLedgerEntries);
     _purchaseOrders.addAll(DemoData.purchaseOrders);
+    _purchaseReturns.addAll(DemoData.purchaseReturns);
   }
 
   @override
@@ -132,4 +137,3 @@ class MockSupplierRepository implements SupplierRepository {
     _purchaseReturns.clear();
   }
 }
-

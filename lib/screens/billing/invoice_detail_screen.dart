@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
-import '../../providers/billing_provider.dart';
+import '../../viewmodels/billing_view_model.dart';
 
 class InvoiceDetailScreen extends StatelessWidget {
   final String saleId;
@@ -11,7 +12,7 @@ class InvoiceDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final billing = context.watch<BillingProvider>();
+    final billing = context.watch<BillingViewModel>();
     final sale = billing.getSaleById(saleId);
 
     if (sale == null) {
@@ -50,25 +51,54 @@ class InvoiceDetailScreen extends StatelessWidget {
                     children: [
                       Text(
                         sale.invoiceNumber,
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.successLight,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
                           sale.paymentMethod.label,
-                          style: const TextStyle(color: AppColors.success, fontWeight: FontWeight.bold, fontSize: 12),
+                          style: const TextStyle(
+                            color: AppColors.success,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          ),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 6),
-                  Text('Customer: ${sale.customerName}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                  Text('Date: ${AppFormatters.dateTime(sale.date)}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                  Text('Cashier / Staff: ${sale.staffName}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  Text(
+                    'Customer: ${sale.customerName}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
+                  Text(
+                    'Date: ${AppFormatters.dateTime(sale.date)}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  Text(
+                    'Cashier / Staff: ${sale.staffName}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -82,7 +112,10 @@ class InvoiceDetailScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Purchased Items', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                  const Text(
+                    'Purchased Items',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                  ),
                   const SizedBox(height: 12),
                   const Divider(height: 1),
                   ...sale.items.map((item) {
@@ -94,17 +127,30 @@ class InvoiceDetailScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(item.medicineName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                Text(
+                                  item.medicineName,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                  ),
+                                ),
                                 Text(
                                   '${item.isLoose ? "Loose" : "Pack"} • ${item.quantity} x ${AppFormatters.currency(item.unitPrice)}',
-                                  style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: AppColors.textSecondary,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
                           Text(
                             AppFormatters.currency(item.lineTotal),
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.primaryDark),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              color: AppColors.primaryDark,
+                            ),
                           ),
                         ],
                       ),
@@ -114,8 +160,20 @@ class InvoiceDetailScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Subtotal:', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                      Text(AppFormatters.currency(sale.subtotal), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                      const Text(
+                        'Subtotal:',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      Text(
+                        AppFormatters.currency(sale.subtotal),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ],
                   ),
                   if (sale.discount > 0) ...[
@@ -123,8 +181,21 @@ class InvoiceDetailScreen extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Discount:', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                        Text('- ${AppFormatters.currency(sale.discount)}', style: const TextStyle(fontSize: 13, color: AppColors.danger, fontWeight: FontWeight.w600)),
+                        const Text(
+                          'Discount:',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        Text(
+                          '- ${AppFormatters.currency(sale.discount)}',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.danger,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -132,10 +203,20 @@ class InvoiceDetailScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Net Total:', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                      const Text(
+                        'Net Total:',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       Text(
                         AppFormatters.currency(sale.netTotal),
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primaryDark),
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primaryDark,
+                        ),
                       ),
                     ],
                   ),
@@ -159,4 +240,3 @@ class InvoiceDetailScreen extends StatelessWidget {
     );
   }
 }
-

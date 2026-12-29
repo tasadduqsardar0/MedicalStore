@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../widgets/alert_chip.dart';
 import '../../widgets/empty_state.dart';
-import '../../providers/billing_provider.dart';
-import '../../providers/inventory_provider.dart';
-import '../../providers/auth_provider.dart';
-import '../../providers/settings_provider.dart';
+import '../../viewmodels/billing_view_model.dart';
+import '../../viewmodels/inventory_view_model.dart';
+import '../../viewmodels/auth_view_model.dart';
+import '../../viewmodels/settings_view_model.dart';
 
 class DashboardScreen extends StatelessWidget {
   final ValueChanged<int>? onNavigateTab;
@@ -17,10 +18,10 @@ class DashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.watch<AuthProvider>();
-    final inventory = context.watch<InventoryProvider>();
-    final billing = context.watch<BillingProvider>();
-    final settings = context.watch<SettingsProvider>().settings;
+    final auth = context.watch<AuthViewModel>();
+    final inventory = context.watch<InventoryViewModel>();
+    final billing = context.watch<BillingViewModel>();
+    final settings = context.watch<SettingsViewModel>().settings;
 
     final isOwner = auth.isOwner;
     final user = auth.currentUser;
@@ -28,7 +29,9 @@ class DashboardScreen extends StatelessWidget {
     // Today's Sales Calculation
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final todaySales = billing.sales.where((s) => s.date.isAfter(today)).toList();
+    final todaySales = billing.sales
+        .where((s) => s.date.isAfter(today))
+        .toList();
     final todaySalesTotal = todaySales.fold(0.0, (sum, s) => sum + s.netTotal);
     final todayProfitTotal = todaySales.fold(0.0, (sum, s) => sum + s.profit);
 
@@ -55,7 +58,10 @@ class DashboardScreen extends StatelessWidget {
             ),
             Text(
               settings.address,
-              style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+              style: const TextStyle(
+                fontSize: 11,
+                color: AppColors.textSecondary,
+              ),
             ),
           ],
         ),
@@ -87,7 +93,9 @@ class DashboardScreen extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.primaryLight,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
+                border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.15),
+                ),
               ),
               child: Row(
                 children: [
@@ -96,7 +104,11 @@ class DashboardScreen extends StatelessWidget {
                     radius: 16,
                     child: Text(
                       user?.name.isNotEmpty == true ? user!.name[0] : 'U',
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -106,11 +118,20 @@ class DashboardScreen extends StatelessWidget {
                       children: [
                         Text(
                           'Welcome, ${user?.name ?? "User"}',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.primaryDark),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                            color: AppColors.primaryDark,
+                          ),
                         ),
                         Text(
-                          isOwner ? 'Store Owner Access (Full Control)' : 'Pharmacy Staff Access',
-                          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                          isOwner
+                              ? 'Store Owner Access (Full Control)'
+                              : 'Pharmacy Staff Access',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ],
                     ),
@@ -132,7 +153,8 @@ class DashboardScreen extends StatelessWidget {
                     icon: Icons.payments_outlined,
                     color: AppColors.primary,
                     onTap: () {
-                      if (onNavigateTab != null) onNavigateTab!(1); // Go to Sale
+                      if (onNavigateTab != null)
+                        onNavigateTab!(1); // Go to Sale
                     },
                   ),
                 ),
@@ -146,7 +168,8 @@ class DashboardScreen extends StatelessWidget {
                       subtitle: 'Owner Only Metric',
                       icon: Icons.trending_up,
                       color: AppColors.success,
-                      onTap: () => Navigator.pushNamed(context, '/profit-and-loss'),
+                      onTap: () =>
+                          Navigator.pushNamed(context, '/profit-and-loss'),
                     ),
                   ),
                 ],
@@ -185,7 +208,11 @@ class DashboardScreen extends StatelessWidget {
             // Quick Actions Row
             const Text(
               'Quick Actions',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
             ),
             const SizedBox(height: 10),
 
@@ -238,7 +265,11 @@ class DashboardScreen extends StatelessWidget {
               children: [
                 const Text(
                   'Top Stock Alerts',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
                 TextButton(
                   onPressed: () => Navigator.pushNamed(context, '/low-stock'),
@@ -258,12 +289,19 @@ class DashboardScreen extends StatelessWidget {
                 ),
                 child: const Row(
                   children: [
-                    Icon(Icons.check_circle, color: AppColors.success, size: 22),
+                    Icon(
+                      Icons.check_circle,
+                      color: AppColors.success,
+                      size: 22,
+                    ),
                     SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         'All stocks and expiry dates are within normal parameters.',
-                        style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ),
                   ],
@@ -278,11 +316,28 @@ class DashboardScreen extends StatelessWidget {
                   margin: const EdgeInsets.only(bottom: 6),
                   child: ListTile(
                     dense: true,
-                    leading: const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20),
-                    title: Text(med.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                    subtitle: Text('Stock: $stockText (Min: ${med.minimumStockPacks} packs)', style: const TextStyle(fontSize: 11)),
+                    leading: const Icon(
+                      Icons.warning_amber_rounded,
+                      color: AppColors.warning,
+                      size: 20,
+                    ),
+                    title: Text(
+                      med.name,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Stock: $stockText (Min: ${med.minimumStockPacks} packs)',
+                      style: const TextStyle(fontSize: 11),
+                    ),
                     trailing: AlertChip.fromStatus(status),
-                    onTap: () => Navigator.pushNamed(context, '/medicine-detail', arguments: med.id),
+                    onTap: () => Navigator.pushNamed(
+                      context,
+                      '/medicine-detail',
+                      arguments: med.id,
+                    ),
                   ),
                 );
               }),
@@ -295,10 +350,15 @@ class DashboardScreen extends StatelessWidget {
               children: [
                 const Text(
                   'Recent Sales',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
                 TextButton(
-                  onPressed: () => Navigator.pushNamed(context, '/sales-history'),
+                  onPressed: () =>
+                      Navigator.pushNamed(context, '/sales-history'),
                   child: const Text('View All'),
                 ),
               ],
@@ -323,16 +383,37 @@ class DashboardScreen extends StatelessWidget {
                         color: AppColors.primaryLight,
                         borderRadius: BorderRadius.circular(6),
                       ),
-                      child: const Icon(Icons.receipt_outlined, color: AppColors.primaryDark, size: 18),
+                      child: const Icon(
+                        Icons.receipt_outlined,
+                        color: AppColors.primaryDark,
+                        size: 18,
+                      ),
                     ),
-                    title: Text(sale.invoiceNumber, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                    subtitle: Text('${sale.customerName} • ${AppFormatters.time(sale.date)}', style: const TextStyle(fontSize: 11)),
+                    title: Text(
+                      sale.invoiceNumber,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
+                    subtitle: Text(
+                      '${sale.customerName} • ${AppFormatters.time(sale.date)}',
+                      style: const TextStyle(fontSize: 11),
+                    ),
                     trailing: Text(
                       AppFormatters.currency(sale.netTotal),
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.primaryDark),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                        color: AppColors.primaryDark,
+                      ),
                     ),
                     onTap: () {
-                      Navigator.pushNamed(context, '/invoice-detail', arguments: sale.id);
+                      Navigator.pushNamed(
+                        context,
+                        '/invoice-detail',
+                        arguments: sale.id,
+                      );
                     },
                   ),
                 );
@@ -381,7 +462,11 @@ class _DashboardMetricCard extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
                 Icon(icon, size: 18, color: color),
               ],
@@ -389,14 +474,21 @@ class _DashboardMetricCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               value,
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: color),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 2),
             Text(
               subtitle,
-              style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
+              style: const TextStyle(
+                fontSize: 10,
+                color: AppColors.textSecondary,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -438,7 +530,11 @@ class _QuickActionButton extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               label,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -448,4 +544,3 @@ class _QuickActionButton extends StatelessWidget {
     );
   }
 }
-

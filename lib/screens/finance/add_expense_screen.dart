@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/validators.dart';
 import '../../core/role_guard.dart';
 import '../../data/models/finance_model.dart';
 import '../../widgets/app_text_field.dart';
-import '../../providers/finance_provider.dart';
-import '../../providers/auth_provider.dart';
+import '../../viewmodels/finance_view_model.dart';
+import '../../viewmodels/auth_view_model.dart';
 
 class AddExpenseScreen extends StatefulWidget {
   const AddExpenseScreen({super.key});
@@ -34,8 +35,8 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
 
-    final finance = Provider.of<FinanceProvider>(context, listen: false);
-    final auth = Provider.of<AuthProvider>(context, listen: false);
+    final finance = Provider.of<FinanceViewModel>(context, listen: false);
+    final auth = Provider.of<AuthViewModel>(context, listen: false);
 
     final amount = double.tryParse(_amountController.text.trim()) ?? 0.0;
 
@@ -48,7 +49,10 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     );
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Expense recorded successfully'), backgroundColor: AppColors.success),
+      const SnackBar(
+        content: Text('Expense recorded successfully'),
+        backgroundColor: AppColors.success,
+      ),
     );
     Navigator.pop(context);
   }
@@ -58,9 +62,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     return RoleGuard(
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(
-          title: const Text('Add Store Expense'),
-        ),
+        appBar: AppBar(title: const Text('Add Store Expense')),
         body: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(16.0),
@@ -72,13 +74,22 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Expense Category *', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                      const Text(
+                        'Expense Category *',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
                       const SizedBox(height: 6),
                       DropdownButtonFormField<ExpenseCategory>(
                         key: ValueKey(_category),
                         initialValue: _category,
                         items: ExpenseCategory.values.map((cat) {
-                          return DropdownMenuItem(value: cat, child: Text(cat.label));
+                          return DropdownMenuItem(
+                            value: cat,
+                            child: Text(cat.label),
+                          );
                         }).toList(),
                         onChanged: (val) {
                           if (val != null) setState(() => _category = val);
@@ -100,12 +111,22 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Paid Via *', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                      const Text(
+                        'Paid Via *',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
                       const SizedBox(height: 6),
                       DropdownButtonFormField<String>(
                         key: ValueKey(_paymentMethod),
                         initialValue: _paymentMethod,
-                        items: _methods.map((m) => DropdownMenuItem(value: m, child: Text(m))).toList(),
+                        items: _methods
+                            .map(
+                              (m) => DropdownMenuItem(value: m, child: Text(m)),
+                            )
+                            .toList(),
                         onChanged: (val) {
                           if (val != null) setState(() => _paymentMethod = val);
                         },
@@ -135,4 +156,3 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     );
   }
 }
-

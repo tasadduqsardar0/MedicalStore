@@ -1,3 +1,5 @@
+import '../firebase/firestore_collections.dart';
+
 enum StockAdjustmentType {
   correction('Quantity Correction'),
   damage('Damaged Stock'),
@@ -29,6 +31,38 @@ class StockAdjustment {
     required this.date,
     required this.adjustedBy,
   });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'medicineId': medicineId,
+      'medicineName': medicineName,
+      'batchNumber': batchNumber,
+      'type': type.name,
+      'quantityUnits': quantityUnits,
+      'reason': reason,
+      'date': FirestoreParsers.toTimestamp(date),
+      'adjustedBy': adjustedBy,
+    };
+  }
+
+  factory StockAdjustment.fromMap(Map<String, dynamic> map, {String? id}) {
+    return StockAdjustment(
+      id: id ?? map['id']?.toString() ?? '',
+      medicineId: map['medicineId']?.toString() ?? '',
+      medicineName: map['medicineName']?.toString() ?? '',
+      batchNumber: map['batchNumber']?.toString() ?? '',
+      type: FirestoreParsers.parseEnum(
+        StockAdjustmentType.values,
+        map['type'],
+        StockAdjustmentType.correction,
+      ),
+      quantityUnits: FirestoreParsers.parseInt(map['quantityUnits']),
+      reason: map['reason']?.toString() ?? '',
+      date: FirestoreParsers.parseDate(map['date']),
+      adjustedBy: map['adjustedBy']?.toString() ?? '',
+    );
+  }
 }
 
 class StockAuditItem {
@@ -69,5 +103,26 @@ class ActivityLog {
     required this.action,
     required this.details,
   });
-}
 
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'timestamp': FirestoreParsers.toTimestamp(timestamp),
+      'userName': userName,
+      'role': role,
+      'action': action,
+      'details': details,
+    };
+  }
+
+  factory ActivityLog.fromMap(Map<String, dynamic> map, {String? id}) {
+    return ActivityLog(
+      id: id ?? map['id']?.toString() ?? '',
+      timestamp: FirestoreParsers.parseDate(map['timestamp']),
+      userName: map['userName']?.toString() ?? '',
+      role: map['role']?.toString() ?? '',
+      action: map['action']?.toString() ?? '',
+      details: map['details']?.toString() ?? '',
+    );
+  }
+}

@@ -1,24 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../widgets/alert_chip.dart';
 import '../../widgets/empty_state.dart';
-import '../../providers/prescription_provider.dart';
+import '../../viewmodels/prescription_view_model.dart';
 
 class ControlledDrugRegisterScreen extends StatelessWidget {
   const ControlledDrugRegisterScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final prescriptionProvider = context.watch<PrescriptionProvider>();
+    final prescriptionProvider = context.watch<PrescriptionViewModel>();
     final entries = prescriptionProvider.controlledEntries;
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Controlled Drug Register'),
-      ),
+      appBar: AppBar(title: const Text('Controlled Drug Register')),
       body: Column(
         children: [
           // Legal Notice Card
@@ -36,12 +35,20 @@ class ControlledDrugRegisterScreen extends StatelessWidget {
                     children: [
                       const Text(
                         'Government Schedule Drug Register',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.controlled),
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                          color: AppColors.controlled,
+                        ),
                       ),
                       const SizedBox(height: 2),
                       const Text(
                         'Rule: Every sale of a controlled substance (e.g. Lexotanil, Rivotril) automatically logs patient, doctor, prescription, quantity, remaining stock, and dispensing pharmacist for health department audit.',
-                        style: TextStyle(fontSize: 11, color: AppColors.textPrimary, height: 1.3),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textPrimary,
+                          height: 1.3,
+                        ),
                       ),
                     ],
                   ),
@@ -72,36 +79,81 @@ class ControlledDrugRegisterScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
                                     entry.medicineName,
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.controlled),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15,
+                                      color: AppColors.controlled,
+                                    ),
                                   ),
                                   AlertChip.controlled(),
                                 ],
                               ),
                               const SizedBox(height: 6),
-                              _RegisterRow(label: 'Date & Time:', value: AppFormatters.dateTime(entry.date)),
-                              _RegisterRow(label: 'Patient Name:', value: entry.patientName),
-                              _RegisterRow(label: 'Doctor Prescribed:', value: entry.doctorName),
-                              _RegisterRow(label: 'Prescription / Invoice #:', value: entry.prescriptionNumber),
+                              _RegisterRow(
+                                label: 'Date & Time:',
+                                value: AppFormatters.dateTime(entry.date),
+                              ),
+                              _RegisterRow(
+                                label: 'Patient Name:',
+                                value: entry.patientName,
+                              ),
+                              _RegisterRow(
+                                label: 'Doctor Prescribed:',
+                                value: entry.doctorName,
+                              ),
+                              _RegisterRow(
+                                label: 'Prescription / Invoice #:',
+                                value: entry.prescriptionNumber,
+                              ),
                               const Divider(height: 16),
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      const Text('Quantity Dispensed', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-                                      Text('${entry.quantityDispensed} units', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.danger)),
+                                      const Text(
+                                        'Quantity Dispensed',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${entry.quantityDispensed} units',
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColors.danger,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                   Column(
                                     crossAxisAlignment: CrossAxisAlignment.end,
                                     children: [
-                                      const Text('Remaining Store Stock', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-                                      Text('${entry.remainingStockUnits} units', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.primaryDark)),
+                                      const Text(
+                                        'Remaining Store Stock',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${entry.remainingStockUnits} units',
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColors.primaryDark,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ],
@@ -109,7 +161,11 @@ class ControlledDrugRegisterScreen extends StatelessWidget {
                               const SizedBox(height: 8),
                               Text(
                                 'Dispensed By: ${entry.pharmacistName}',
-                                style: const TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: AppColors.textSecondary),
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontStyle: FontStyle.italic,
+                                  color: AppColors.textSecondary,
+                                ),
                               ),
                             ],
                           ),
@@ -137,11 +193,23 @@ class _RegisterRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-          Text(value, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
+          ),
         ],
       ),
     );
   }
 }
-

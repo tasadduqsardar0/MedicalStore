@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../core/validators.dart';
@@ -7,8 +8,8 @@ import '../../data/models/audit_model.dart';
 import '../../data/models/batch_model.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/empty_state.dart';
-import '../../providers/inventory_provider.dart';
-import '../../providers/auth_provider.dart';
+import '../../viewmodels/inventory_view_model.dart';
+import '../../viewmodels/auth_view_model.dart';
 
 class DisposalScreen extends StatefulWidget {
   const DisposalScreen({super.key});
@@ -22,7 +23,9 @@ class _DisposalScreenState extends State<DisposalScreen> {
   String? _selectedMedicineId;
   String? _selectedBatchNumber;
   final _quantityPacksController = TextEditingController();
-  final _reasonController = TextEditingController(text: 'Expired medicine safely destroyed');
+  final _reasonController = TextEditingController(
+    text: 'Expired medicine safely destroyed',
+  );
   final _witnessController = TextEditingController();
 
   @override
@@ -37,13 +40,16 @@ class _DisposalScreenState extends State<DisposalScreen> {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedMedicineId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select medicine'), backgroundColor: AppColors.danger),
+        const SnackBar(
+          content: Text('Please select medicine'),
+          backgroundColor: AppColors.danger,
+        ),
       );
       return;
     }
 
-    final inventory = Provider.of<InventoryProvider>(context, listen: false);
-    final auth = Provider.of<AuthProvider>(context, listen: false);
+    final inventory = Provider.of<InventoryViewModel>(context, listen: false);
+    final auth = Provider.of<AuthViewModel>(context, listen: false);
     final med = inventory.getMedicineById(_selectedMedicineId!);
 
     final packs = int.tryParse(_quantityPacksController.text.trim()) ?? 0;
@@ -55,12 +61,16 @@ class _DisposalScreenState extends State<DisposalScreen> {
       batchNumber: _selectedBatchNumber ?? 'General',
       type: StockAdjustmentType.disposal,
       quantityUnits: -totalUnits, // Deduct disposed units
-      reason: '${_reasonController.text.trim()} (Witness: ${_witnessController.text.trim().isNotEmpty ? _witnessController.text.trim() : "None"})',
+      reason:
+          '${_reasonController.text.trim()} (Witness: ${_witnessController.text.trim().isNotEmpty ? _witnessController.text.trim() : "None"})',
       adjustedBy: auth.currentUser?.name ?? 'Owner',
     );
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Disposal record saved successfully'), backgroundColor: AppColors.success),
+      const SnackBar(
+        content: Text('Disposal record saved successfully'),
+        backgroundColor: AppColors.success,
+      ),
     );
 
     _quantityPacksController.clear();
@@ -71,16 +81,18 @@ class _DisposalScreenState extends State<DisposalScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final inventory = context.watch<InventoryProvider>();
+    final inventory = context.watch<InventoryViewModel>();
     final medicines = inventory.allMedicines;
-    final List<Batch> batches = _selectedMedicineId != null ? inventory.getBatchesForMedicine(_selectedMedicineId!) : <Batch>[];
-    final disposalLogs = inventory.adjustments.where((a) => a.type == StockAdjustmentType.disposal).toList();
+    final List<Batch> batches = _selectedMedicineId != null
+        ? inventory.getBatchesForMedicine(_selectedMedicineId!)
+        : <Batch>[];
+    final disposalLogs = inventory.adjustments
+        .where((a) => a.type == StockAdjustmentType.disposal)
+        .toList();
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Stock Disposal & Destruction'),
-      ),
+      appBar: AppBar(title: const Text('Stock Disposal & Destruction')),
       body: ListView(
         padding: const EdgeInsets.all(16.0),
         children: [
@@ -99,7 +111,10 @@ class _DisposalScreenState extends State<DisposalScreen> {
                         SizedBox(width: 8),
                         Text(
                           'Record Medicine Disposal',
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ],
                     ),
@@ -109,14 +124,23 @@ class _DisposalScreenState extends State<DisposalScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Medicine *', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                        const Text(
+                          'Medicine *',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                         const SizedBox(height: 6),
                         DropdownButtonFormField<String>(
                           key: ValueKey('med_$_selectedMedicineId'),
                           initialValue: _selectedMedicineId,
                           hint: const Text('Choose medicine to dispose...'),
                           items: medicines.map((m) {
-                            return DropdownMenuItem(value: m.id, child: Text(m.name));
+                            return DropdownMenuItem(
+                              value: m.id,
+                              child: Text(m.name),
+                            );
                           }).toList(),
                           onChanged: (val) {
                             setState(() {
@@ -124,7 +148,8 @@ class _DisposalScreenState extends State<DisposalScreen> {
                               _selectedBatchNumber = null;
                             });
                           },
-                          validator: (v) => v == null ? 'Select medicine' : null,
+                          validator: (v) =>
+                              v == null ? 'Select medicine' : null,
                         ),
                       ],
                     ),
@@ -135,7 +160,13 @@ class _DisposalScreenState extends State<DisposalScreen> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Select Batch *', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                          const Text(
+                            'Select Batch *',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                           const SizedBox(height: 6),
                           DropdownButtonFormField<String>(
                             key: ValueKey('bat_$_selectedBatchNumber'),
@@ -144,10 +175,13 @@ class _DisposalScreenState extends State<DisposalScreen> {
                             items: batches.map((b) {
                               return DropdownMenuItem(
                                 value: b.batchNumber,
-                                child: Text('Batch ${b.batchNumber} (${b.quantityUnits} units)'),
+                                child: Text(
+                                  'Batch ${b.batchNumber} (${b.quantityUnits} units)',
+                                ),
                               );
                             }).toList(),
-                            onChanged: (val) => setState(() => _selectedBatchNumber = val),
+                            onChanged: (val) =>
+                                setState(() => _selectedBatchNumber = val),
                           ),
                         ],
                       ),
@@ -167,7 +201,8 @@ class _DisposalScreenState extends State<DisposalScreen> {
                       controller: _reasonController,
                       label: 'Disposal Reason *',
                       hint: 'e.g. Expired stock / Broken seal / Chemical degradation',
-                      validator: (v) => AppValidators.requiredField(v, 'Enter reason'),
+                      validator: (v) =>
+                          AppValidators.requiredField(v, 'Enter reason'),
                     ),
                     const SizedBox(height: 14),
 
@@ -181,7 +216,9 @@ class _DisposalScreenState extends State<DisposalScreen> {
                     ElevatedButton.icon(
                       icon: const Icon(Icons.delete_outline, size: 18),
                       label: const Text('Confirm Disposal & Remove From Stock'),
-                      style: ElevatedButton.styleFrom(backgroundColor: AppColors.danger),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.danger,
+                      ),
                       onPressed: _recordDisposal,
                     ),
                   ],
@@ -194,7 +231,11 @@ class _DisposalScreenState extends State<DisposalScreen> {
           // Log section
           const Text(
             'Disposal History & Audit Log',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
           ),
           const SizedBox(height: 8),
 
@@ -209,11 +250,23 @@ class _DisposalScreenState extends State<DisposalScreen> {
               return Card(
                 margin: const EdgeInsets.only(bottom: 8),
                 child: ListTile(
-                  leading: const Icon(Icons.delete_sweep, color: AppColors.danger),
-                  title: Text(log.medicineName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                  leading: const Icon(
+                    Icons.delete_sweep,
+                    color: AppColors.danger,
+                  ),
+                  title: Text(
+                    log.medicineName,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
+                  ),
                   subtitle: Text(
                     'Batch: ${log.batchNumber}\n${log.reason}',
-                    style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                   trailing: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -221,9 +274,19 @@ class _DisposalScreenState extends State<DisposalScreen> {
                     children: [
                       Text(
                         '${log.quantityUnits} units',
-                        style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.danger, fontSize: 13),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.danger,
+                          fontSize: 13,
+                        ),
                       ),
-                      Text(AppFormatters.shortDate(log.date), style: const TextStyle(fontSize: 10, color: AppColors.textTertiary)),
+                      Text(
+                        AppFormatters.shortDate(log.date),
+                        style: const TextStyle(
+                          fontSize: 10,
+                          color: AppColors.textTertiary,
+                        ),
+                      ),
                     ],
                   ),
                   isThreeLine: true,
@@ -235,4 +298,3 @@ class _DisposalScreenState extends State<DisposalScreen> {
     );
   }
 }
-

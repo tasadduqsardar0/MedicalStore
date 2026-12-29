@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../core/role_guard.dart';
-import '../../providers/billing_provider.dart';
-import '../../providers/reports_provider.dart';
+import '../../viewmodels/billing_view_model.dart';
+import '../../viewmodels/reports_view_model.dart';
 
 class SalesReportScreen extends StatefulWidget {
   const SalesReportScreen({super.key});
@@ -21,21 +22,29 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
     return RoleGuard(
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(
-          title: const Text('Sales & Revenue Report'),
-        ),
-        body: Consumer2<BillingProvider, ReportsProvider>(
+        appBar: AppBar(title: const Text('Sales & Revenue Report')),
+        body: Consumer2<BillingViewModel, ReportsViewModel>(
           builder: (context, billing, reports, _) {
             final startDate = reports.getStartDateForRange(_range);
-            final sales = billing.sales.where((s) => s.date.isAfter(startDate)).toList();
+            final sales = billing.sales
+                .where((s) => s.date.isAfter(startDate))
+                .toList();
 
             final totalRevenue = sales.fold(0.0, (sum, s) => sum + s.netTotal);
             final totalDiscount = sales.fold(0.0, (sum, s) => sum + s.discount);
-            final avgOrder = sales.isNotEmpty ? (totalRevenue / sales.length) : 0.0;
+            final avgOrder = sales.isNotEmpty
+                ? (totalRevenue / sales.length)
+                : 0.0;
 
-            final cashSales = sales.where((s) => s.paymentMethod.name == 'cash').fold(0.0, (sum, s) => sum + s.netTotal);
-            final cardSales = sales.where((s) => s.paymentMethod.name == 'card').fold(0.0, (sum, s) => sum + s.netTotal);
-            final splitSales = sales.where((s) => s.paymentMethod.name == 'split').fold(0.0, (sum, s) => sum + s.netTotal);
+            final cashSales = sales
+                .where((s) => s.paymentMethod.name == 'cash')
+                .fold(0.0, (sum, s) => sum + s.netTotal);
+            final cardSales = sales
+                .where((s) => s.paymentMethod.name == 'card')
+                .fold(0.0, (sum, s) => sum + s.netTotal);
+            final splitSales = sales
+                .where((s) => s.paymentMethod.name == 'split')
+                .fold(0.0, (sum, s) => sum + s.netTotal);
 
             return ListView(
               padding: const EdgeInsets.all(16.0),
@@ -44,7 +53,9 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
                 DropdownButtonFormField<ReportDateRange>(
                   key: ValueKey(_range),
                   initialValue: _range,
-                  decoration: const InputDecoration(labelText: 'Timeframe Period'),
+                  decoration: const InputDecoration(
+                    labelText: 'Timeframe Period',
+                  ),
                   items: ReportDateRange.values.map((r) {
                     return DropdownMenuItem(value: r, child: Text(r.label));
                   }).toList(),
@@ -103,11 +114,32 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Payment Methods Share', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                        const Text(
+                          'Payment Methods Share',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
                         const SizedBox(height: 12),
-                        _PaymentShareRow(label: 'Cash Payments:', amount: cashSales, total: totalRevenue, color: AppColors.success),
-                        _PaymentShareRow(label: 'Card / Digital:', amount: cardSales, total: totalRevenue, color: AppColors.info),
-                        _PaymentShareRow(label: 'Split Payments:', amount: splitSales, total: totalRevenue, color: AppColors.primary),
+                        _PaymentShareRow(
+                          label: 'Cash Payments:',
+                          amount: cashSales,
+                          total: totalRevenue,
+                          color: AppColors.success,
+                        ),
+                        _PaymentShareRow(
+                          label: 'Card / Digital:',
+                          amount: cardSales,
+                          total: totalRevenue,
+                          color: AppColors.info,
+                        ),
+                        _PaymentShareRow(
+                          label: 'Split Payments:',
+                          amount: splitSales,
+                          total: totalRevenue,
+                          color: AppColors.primary,
+                        ),
                       ],
                     ),
                   ),
@@ -126,7 +158,11 @@ class _MetricTile extends StatelessWidget {
   final String value;
   final Color color;
 
-  const _MetricTile({required this.label, required this.value, required this.color});
+  const _MetricTile({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -140,9 +176,22 @@ class _MetricTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11,
+              color: AppColors.textSecondary,
+            ),
+          ),
           const SizedBox(height: 6),
-          Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: color)),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
         ],
       ),
     );
@@ -173,8 +222,20 @@ class _PaymentShareRow extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textPrimary)),
-              Text('${AppFormatters.currency(amount)} (${pct.toStringAsFixed(1)}%)', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              Text(
+                '${AppFormatters.currency(amount)} (${pct.toStringAsFixed(1)}%)',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 4),
@@ -189,4 +250,3 @@ class _PaymentShareRow extends StatelessWidget {
     );
   }
 }
-

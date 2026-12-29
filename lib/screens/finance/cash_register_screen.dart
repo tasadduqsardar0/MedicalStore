@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/formatters.dart';
 import '../../core/validators.dart';
 import '../../core/role_guard.dart';
 import '../../widgets/app_text_field.dart';
-import '../../providers/finance_provider.dart';
-import '../../providers/billing_provider.dart';
-import '../../providers/auth_provider.dart';
+import '../../viewmodels/auth_view_model.dart';
+import '../../viewmodels/billing_view_model.dart';
+import '../../viewmodels/finance_view_model.dart';
 
 class CashRegisterScreen extends StatefulWidget {
   const CashRegisterScreen({super.key});
@@ -30,8 +31,8 @@ class _CashRegisterScreenState extends State<CashRegisterScreen> {
   }
 
   void _openRegister() {
-    final finance = Provider.of<FinanceProvider>(context, listen: false);
-    final auth = Provider.of<AuthProvider>(context, listen: false);
+    final finance = context.read<FinanceViewModel>();
+    final auth = context.read<AuthViewModel>();
     final opening = double.tryParse(_openingCashController.text.trim()) ?? 0.0;
 
     finance.openRegister(
@@ -40,14 +41,17 @@ class _CashRegisterScreenState extends State<CashRegisterScreen> {
     );
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Cash drawer opened for today\'s shift'), backgroundColor: AppColors.success),
+      const SnackBar(
+        content: Text('Cash drawer opened for today\'s shift'),
+        backgroundColor: AppColors.success,
+      ),
     );
   }
 
   void _closeRegister() {
-    final finance = Provider.of<FinanceProvider>(context, listen: false);
-    final billing = Provider.of<BillingProvider>(context, listen: false);
-    final auth = Provider.of<AuthProvider>(context, listen: false);
+    final finance = context.read<FinanceViewModel>();
+    final billing = context.read<BillingViewModel>();
+    final auth = context.read<AuthViewModel>();
 
     final actual = double.tryParse(_actualCashController.text.trim()) ?? 0.0;
 
@@ -55,29 +59,26 @@ class _CashRegisterScreenState extends State<CashRegisterScreen> {
       actualCash: actual,
       notes: _notesController.text.trim(),
       closedBy: auth.currentUser?.name ?? 'Owner',
-      billingProvider: billing,
+      billingViewModel: billing,
     );
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Shift closed. Daily closing summary recorded.'), backgroundColor: AppColors.success),
+      const SnackBar(
+        content: Text('Shift closed. Daily closing summary recorded.'),
+        backgroundColor: AppColors.success,
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final finance = context.watch<FinanceProvider>();
-    final billing = context.watch<BillingProvider>();
+    final finance = context.watch<FinanceViewModel>();
+    final billing = context.watch<BillingViewModel>();
     final isRegisterOpen = finance.isRegisterOpen;
     final register = finance.currentCashRegister;
 
-    // Shift sales
-    double cashSales = 0.0;
-    if (isRegisterOpen && register != null) {
-      final sales = billing.sales.where((s) => s.date.isAfter(register.openingTime));
-      cashSales = sales.where((s) => s.paymentMethod.name == 'cash').fold(0.0, (sum, s) => sum + s.netTotal);
-    }
-
-    final double expectedInDrawer = register != null ? (register.openingCash + cashSales) : 0.0;
+    final cashSales = finance.calculateShiftCashSales(billing);
+    final expectedInDrawer = finance.calculateExpectedCashInDrawer(billing);
 
     return RoleGuard(
       child: Scaffold(
@@ -99,15 +100,21 @@ class _CashRegisterScreenState extends State<CashRegisterScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: isRegisterOpen ? AppColors.successLight : AppColors.surfaceVariant,
+                color: isRegisterOpen
+                    ? AppColors.successLight
+                    : AppColors.surfaceVariant,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: isRegisterOpen ? AppColors.success : AppColors.border),
+                border: Border.all(
+                  color: isRegisterOpen ? AppColors.success : AppColors.border,
+                ),
               ),
               child: Row(
                 children: [
                   Icon(
                     isRegisterOpen ? Icons.lock_open : Icons.lock_outline,
-                    color: isRegisterOpen ? AppColors.success : AppColors.textSecondary,
+                    color: isRegisterOpen
+                        ? AppColors.success
+                        : AppColors.textSecondary,
                     size: 28,
                   ),
                   const SizedBox(width: 12),
@@ -116,18 +123,25 @@ class _CashRegisterScreenState extends State<CashRegisterScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          isRegisterOpen ? 'Cash Register is OPEN' : 'Cash Register is CLOSED',
+                          isRegisterOpen
+                              ? 'Cash Register is OPEN'
+                              : 'Cash Register is CLOSED',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
-                            color: isRegisterOpen ? AppColors.success : AppColors.textPrimary,
+                            color: isRegisterOpen
+                                ? AppColors.success
+                                : AppColors.textPrimary,
                           ),
                         ),
                         Text(
                           isRegisterOpen
-                            ? 'Opened at ${AppFormatters.time(register!.openingTime)} by ${register.openedBy}'
-                            : 'Open register with initial cash before sales.',
-                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                              ? 'Opened at ${AppFormatters.time(register!.openingTime)} by ${register.openedBy}'
+                              : 'Open register with initial cash before sales.',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ],
                     ),
@@ -144,7 +158,13 @@ class _CashRegisterScreenState extends State<CashRegisterScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Text('Open Shift Cash Drawer', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                      const Text(
+                        'Open Shift Cash Drawer',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                        ),
+                      ),
                       const SizedBox(height: 12),
                       AppTextField(
                         controller: _openingCashController,
@@ -171,10 +191,23 @@ class _CashRegisterScreenState extends State<CashRegisterScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Shift Live Cash Metrics', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                      const Text(
+                        'Shift Live Cash Metrics',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                        ),
+                      ),
                       const SizedBox(height: 12),
-                      _Row(label: 'Opening Float Cash:', value: AppFormatters.currency(register!.openingCash)),
-                      _Row(label: 'Cash Sales (since shift start):', value: AppFormatters.currency(cashSales), color: AppColors.success),
+                      _Row(
+                        label: 'Opening Float Cash:',
+                        value: AppFormatters.currency(register!.openingCash),
+                      ),
+                      _Row(
+                        label: 'Cash Sales (since shift start):',
+                        value: AppFormatters.currency(cashSales),
+                        color: AppColors.success,
+                      ),
                       const Divider(height: 16),
                       _Row(
                         label: 'Expected Cash in Drawer:',
@@ -196,7 +229,13 @@ class _CashRegisterScreenState extends State<CashRegisterScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Text('Close Register & Reconcile Count', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                      const Text(
+                        'Close Register & Reconcile Count',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                        ),
+                      ),
                       const SizedBox(height: 12),
                       AppTextField(
                         controller: _actualCashController,
@@ -212,7 +251,9 @@ class _CashRegisterScreenState extends State<CashRegisterScreen> {
                       ),
                       const SizedBox(height: 18),
                       ElevatedButton(
-                        style: ElevatedButton.styleFrom(backgroundColor: AppColors.danger),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.danger,
+                        ),
                         onPressed: _closeRegister,
                         child: const Text('Close Shift & Generate Summary'),
                       ),
@@ -224,15 +265,27 @@ class _CashRegisterScreenState extends State<CashRegisterScreen> {
             const SizedBox(height: 24),
             const Text(
               'Finance & Accounting Modules',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
             ),
             const SizedBox(height: 8),
             Card(
               margin: const EdgeInsets.only(bottom: 8),
               child: ListTile(
-                leading: const Icon(Icons.summarize_outlined, color: AppColors.primaryDark),
-                title: const Text('Daily Closing Summary', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                subtitle: const Text('Review shift counts and cash discrepancies'),
+                leading: const Icon(
+                  Icons.summarize_outlined,
+                  color: AppColors.primaryDark,
+                ),
+                title: const Text(
+                  'Daily Closing Summary',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                ),
+                subtitle: const Text(
+                  'Review shift counts and cash discrepancies',
+                ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.pushNamed(context, '/daily-closing'),
               ),
@@ -240,9 +293,17 @@ class _CashRegisterScreenState extends State<CashRegisterScreen> {
             Card(
               margin: const EdgeInsets.only(bottom: 8),
               child: ListTile(
-                leading: const Icon(Icons.money_off_outlined, color: AppColors.danger),
-                title: const Text('Store Expenses', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                subtitle: const Text('View and record rent, utilities, tea & supplies'),
+                leading: const Icon(
+                  Icons.money_off_outlined,
+                  color: AppColors.danger,
+                ),
+                title: const Text(
+                  'Store Expenses',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                ),
+                subtitle: const Text(
+                  'View and record rent, utilities, tea & supplies',
+                ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.pushNamed(context, '/expenses'),
               ),
@@ -250,9 +311,17 @@ class _CashRegisterScreenState extends State<CashRegisterScreen> {
             Card(
               margin: const EdgeInsets.only(bottom: 8),
               child: ListTile(
-                leading: const Icon(Icons.trending_up, color: AppColors.success),
-                title: const Text('Profit & Loss Statement', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                subtitle: const Text('Revenue, COGS, gross margin and net profit'),
+                leading: const Icon(
+                  Icons.trending_up,
+                  color: AppColors.success,
+                ),
+                title: const Text(
+                  'Profit & Loss Statement',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                ),
+                subtitle: const Text(
+                  'Revenue, COGS, gross margin and net profit',
+                ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.pushNamed(context, '/profit-and-loss'),
               ),
@@ -286,7 +355,13 @@ class _Row extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(fontSize: fontSize, color: AppColors.textSecondary)),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: fontSize,
+              color: AppColors.textSecondary,
+            ),
+          ),
           Text(
             value,
             style: TextStyle(
@@ -300,4 +375,3 @@ class _Row extends StatelessWidget {
     );
   }
 }
-
